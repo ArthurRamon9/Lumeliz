@@ -24,15 +24,16 @@ Público: principalmente mulheres, comprando pelo celular, que querem **comprar 
 - Painel admin completo para produtos, estoque, pedidos, promoções, cupons e vitrine, com segurança forte.
 - Custo fixo baixo: uns US$ 5/mês de Cloudflare mais o domínio.
 
+**Princípio do dono:** o site deve ser simples e fazer **o máximo possível sozinho**. Sobra para a mãe só embalar, colar o que foi impresso e levar ao Correio. Toda tarefa repetitiva que dá para automatizar, automatiza (ver §8.1).
+
 **Não-metas (fora da v1):**
 - Conta de cliente com senha.
 - Lista de desejos sincronizada.
-- Integração com Mercado Livre: o estoque é ajustado à mão na v1 e a sincronização é a fase 2.
-- Nota fiscal automática: entra com Bling quando o contador pedir.
+- Sincronização de estoque com o Mercado Livre: vai para a fase 5, via Bling. Na v1 é à mão.
 - Boleto.
-- Avaliações de clientes: entram depois das primeiras vendas, com pedido de avaliação por e-mail.
-- Brinde por valor de compra.
-- Modo escuro.
+- Avaliações de produto no site: na v1 só pedimos avaliação **no Google**.
+- Brinde por valor de compra: v2.
+- Modo escuro: v2, e as cores já ficam em variáveis para facilitar.
 - Retirada e motoboy (decisão do dono: tudo por Correios; casos locais combinados pelo WhatsApp, fora do site).
 
 **Anti-metas (mesmo funcionando, seria fracasso):**
@@ -69,6 +70,7 @@ O dono escolheu a 1 em 27/11: "mais lucro, menos custo, porém mais trabalho".
 | Fotos | Cloudflare R2 + transformação de imagens da Cloudflare (AVIF/WebP no tamanho certo) |
 | Pagamento | Mercado Pago, checkout transparente: o cartão é digitado num componente do próprio Mercado Pago dentro da página e vira um token, então o número nunca passa pelo nosso servidor. Pix por API com QR Code e copia-e-cola. Confirmação por webhook com verificação de assinatura |
 | Frete | Melhor Envio (API): cotação de PAC, SEDEX e Mini Envios na página do produto e no checkout; compra da etiqueta no painel, pagando com o saldo da conta Melhor Envio; rastreio |
+| Nota fiscal | **Bling** (ERP, a partir de uns R$ 55/mês) por API. Quando o pagamento é confirmado, o site cria o pedido no Bling e ele emite a NF-e sozinho, com o certificado digital A1 da empresa (uns R$ 150 a 250/ano). O site guarda a chave e o PDF da nota (DANFE). O contador configura a tributação no Bling (Simples Nacional; NCM, CFOP e DIFAL). O Bling foi escolhido em vez de uma API só de nota (Focus NFe, NFE.io) porque também integra com o Mercado Livre: notas das vendas do ML e, na fase 5, estoque único site + ML |
 | E-mail | Resend, com remetente no domínio próprio |
 | Análise | Cloudflare Web Analytics, que não usa cookies e por isso dispensa banner de cookies |
 | Proteção contra robôs | Cloudflare Turnstile no checkout e no login |
@@ -149,7 +151,8 @@ O painel foi feito para o computador e precisa funcionar bem no celular: no celu
     - Marcar enviado: envia e-mail com rastreio.
     - Cancelar ou reembolsar: reembolso pelo Mercado Pago com confirmação e estoque devolvido.
   - Botão "Falar com a cliente" (WhatsApp).
-  - Etiqueta de declaração de conteúdo enquanto não houver NF-e.
+  - Status da NF-e: emitida, com link do DANFE, ou rejeitada com o motivo e o botão "tentar de novo".
+  - O normal é tudo acontecer sozinho (§8.1). As ações manuais existem para exceções.
 - **Produtos:**
   - Lista com busca, foto, preço, estoque, ativo e destaque.
   - Cadastro e edição com:
@@ -175,6 +178,17 @@ O painel foi feito para o computador e precisa funcionar bem no celular: no celu
   - Ordem das "Queridinhas".
   - Valor do frete grátis.
   - % do Pix e máximo de parcelas sem juros.
+- **Inteligência:** o que as clientes querem comprar.
+  - **Mais vistos e mais vendidos** no período.
+  - **Viu muito, comprou pouco:** lista por taxa de conversão (visitas → sacola → compra). Indica peça cara, foto fraca ou descrição ruim.
+  - **Buscas:** termos mais buscados e **buscas sem resultado** (o que procuram e vocês não têm).
+  - **Esgotados com procura:** visitas a peças sem estoque e pedidos de "Avise-me quando chegar".
+  - **Funil da loja:** visitas → sacola → checkout iniciado → pago, mais sacolas abandonadas.
+  - **De onde vêm:** Instagram, Google, WhatsApp, direto (pelo referer e pelos parâmetros utm dos links).
+  - **Como os dados são coletados:**
+    - Eventos próprios gravados no D1, sem cookies e sem dado pessoal: id anônimo da visita em `sessionStorage` e IP nunca salvo.
+    - Os eventos são agregados por dia e os brutos são apagados após 90 dias.
+    - A política de privacidade explica isso.
 - **Clientes:** lista derivada dos pedidos (nome, e-mail, cidade, nº de pedidos, total gasto) e exportação CSV.
 - **Configurações:**
   - Dados da empresa (CNPJ, endereço, que aparecem no rodapé).
@@ -213,6 +227,33 @@ O painel foi feito para o computador e precisa funcionar bem no celular: no celu
   - Mercado Pago: Pix 0,99% e cartão 4,98% (recebimento na hora), mais a taxa de parcelamento absorvida pela loja.
   - Mercado Livre: tarifa de 13% + custo de envio.
   - Embalagem: R$ 3.
+  - Imposto do Simples Nacional: 4% (o contador confirma a alíquota).
+
+## 8.1 Automações (o que acontece sem ninguém mexer)
+1. **Pagamento confirmado:** o webhook do Mercado Pago marca o pedido como pago.
+2. **Nota fiscal:** o Bling emite a NF-e e o site salva a chave e o DANFE. Se a nota for rejeitada, o pedido fica com alerta vermelho no painel e o motivo, e o resto não trava.
+3. **Etiqueta:** com a nota emitida, o site compra a etiqueta no Melhor Envio usando a chave da NF-e.
+   - Pode ser ligado e desligado em Configurações. Vem ligado.
+   - Se o saldo do Melhor Envio não der, o painel avisa e manda e-mail ao dono.
+4. **E-mails para a cliente:**
+   - "Pedido recebido" (Pix pendente com QR).
+   - "Pagamento aprovado".
+   - "Pedido enviado" com rastreio.
+   - "Saiu para entrega" e "Entregue", pelo rastreio que o Melhor Envio informa.
+5. **Avaliação no Google:** 3 dias depois de "entregue", e-mail curto pedindo avaliação no Perfil da Empresa no Google, com link direto.
+   - Sem oferecer nada em troca (regra do Google).
+   - Um e-mail por cliente a cada 6 meses.
+6. **Pix não pago:** em 30 min o pedido é cancelado e o estoque liberado. Se a cliente tinha deixado o e-mail, vai um lembrete aos 20 min.
+7. **Checkout abandonado:** a cliente informou o e-mail e não pagou em 1h → 1 e-mail com link para retomar a sacola, com descadastro em um clique.
+8. **Avise-me quando chegar:** quando o estoque de uma peça volta a ser maior que 0, quem pediu o aviso recebe um e-mail.
+9. **Promoções com data:** começam e terminam sozinhas.
+10. **Aviso de estoque baixo:** e-mail diário ao dono com peças abaixo do mínimo configurado e os pedidos do dia para despachar.
+11. **Rotina da mãe:** botão **"Imprimir pedidos do dia"** no painel. Gera um PDF único com, para cada pedido:
+    - a etiqueta;
+    - o DANFE simplificado;
+    - uma lista de separação com foto das peças.
+
+    Ela imprime, embala, cola e leva ao Correio. O pedido vira "enviado" automaticamente quando os Correios registram a postagem.
 
 ## 9. Segurança
 - **Login do painel:**
@@ -257,14 +298,24 @@ O painel foi feito para o computador e precisa funcionar bem no celular: no celu
    - Mercado Pago: Pix e cartão em modo teste.
    - Pedidos no painel.
    - E-mails.
-3. **Pós-venda:** etiquetas, rastreio, reembolso, cupons, promoções, vitrine editável e relatórios.
+3. **Pós-venda e automações:**
+   - NF-e pelo Bling.
+   - Etiqueta automática e PDF "Imprimir pedidos do dia".
+   - Rastreio, reembolso, cupons, promoções e vitrine editável.
+   - Página Inteligência.
+   - Todos os e-mails automáticos da §8.1.
 4. **Lançamento:**
-   - Domínio.
+   - Domínio, registrado no CNPJ logo que ele sair. Hoje está **livre** no registro.br.
+   - Perfil da Empresa no Google.
    - Páginas legais.
    - Compras reais de teste (Pix e cartão de valor baixo, com estorno).
    - Lighthouse e revisão de segurança.
    - Chaves de produção.
-5. **Depois:** sincronização com o Mercado Livre, avaliações, brinde por valor e NF-e via Bling.
+5. **Depois:**
+   - Estoque único site + Mercado Livre via Bling.
+   - Avaliações de produto no site.
+   - Brinde por valor.
+   - Modo escuro.
 
 ## 12. Decididos pelo dono
 - Cloudflare, loja própria, sem retirada ou motoboy.
@@ -273,6 +324,12 @@ O painel foi feito para o computador e precisa funcionar bem no celular: no celu
 - Preço de 3 a 4 vezes o custo.
 - Transições suaves são prioridade.
 - GitHub pessoal do Arthur.
+- Empresa **ME** (Simples Nacional), então a NF-e é obrigatória e **automática**.
+- Pedido de avaliação no Google por e-mail.
+- Controle do que a cliente vê, busca e não compra (página Inteligência).
+- O máximo de automação.
+- Fotos do fornecedor autorizadas no site.
+- Brinde e modo escuro na v2.
 
 ## 13. Escolhas minhas (o dono pode mudar)
 - Boleto fora da v1.
