@@ -1,0 +1,1 @@
+ALTER TABLE `admin_usuarios` ADD `totp_ultimo_passo` integer;

@@ -26,5 +26,7 @@
     { "binding": "FOTOS", "bucket_name": "lumeliz-fotos" },
     { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "lumeliz-cache" }
   ],
+  // Chave pública do Turnstile. Vazia = login fechado. A chave real entra na Tarefa 12.
+  "vars": { "TURNSTILE_SITE_KEY": "" },
   "observability": { "enabled": true }
 }

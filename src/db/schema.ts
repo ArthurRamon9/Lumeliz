@@ -88,6 +88,8 @@ export const adminUsuarios = sqliteTable("admin_usuarios", {
   senhaHash: text("senha_hash").notNull(),
   totpSegredo: text("totp_segredo"),
   totpAtivo: bool("totp_ativo", false),
+  // Último passo de 30s aceito: o mesmo código não entra duas vezes.
+  totpUltimoPasso: integer("totp_ultimo_passo"),
   codigosRecuperacao: text("codigos_recuperacao", { mode: "json" }).$type<string[]>().notNull().default([]),
   perfil: text("perfil", { enum: ["dono", "operacao"] }).notNull().default("dono"),
   tentativasFalhas: integer("tentativas_falhas").notNull().default(0),

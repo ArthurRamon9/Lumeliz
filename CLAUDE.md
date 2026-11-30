@@ -37,23 +37,31 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 ## Comandos
 - `npm run dev` · `npm run preview` (build OpenNext + Worker local) · `npm run deploy`
 - `npm test` · `npm run e2e` · `npm run typecheck` · `npm run lint` · `npm run cf-typegen`
+- `npm run e2e:worker`: login contra o Worker local (`npm run preview`). Contra uma cópia publicada: `E2E_URL`, `E2E_BANCO` e `E2E_CONFIG`.
+- Criar admin: `npx tsx scripts/criar-admin.ts --local|--remote [--perfil operacao]`.
 
-## Andamento (30/11/2026, ramo `fase-1`, ainda não enviado ao GitHub)
-- **Feito:** Tarefas 1 a 5.
+## Andamento (30/11/2026, ramo `fase-1`, enviado ao GitHub)
+- **Feito:** Tarefas 1 a 6.
 - **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
 - **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
-- **Próximo:** Tarefa 6 em diante.
+- **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
+- **Próximo:** Tarefa 7 em diante.
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
 - `Taxas` (margem) inclui `descontoPixPct`; o seed de `taxas` não tem, então juntar com a config `descontoPixPct`.
 - `verificarTotp` e `gerarCodigosRecuperacao` são assíncronas (WebCrypto).
-- PBKDF2 com 100 mil iterações, o máximo do Workers. Medir o tempo de CPU no Worker na Tarefa 6; exige o plano pago.
+- PBKDF2 com 100 mil iterações, o máximo do Workers.
+- **Plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 6 testes de login passaram e nenhuma requisição foi cortada. CPU: PBKDF2 sozinho 30–40 ms; POST de login 25–52 ms; páginas do painel 7–33 ms; partida a frio 170–280 ms. O grátis promete 10 ms e hoje tolera picos, sem garantia. Se aparecer erro 1102 (CPU excedida), passar para o Workers Paid (US$ 5/mês). Perguntar ao dono antes.
 - Sessão: 12h parada ou 30 dias no total.
 - Página de tokens em `/dev/tokens` (pasta com `_` é privada no Next). e2e local usa o Edge.
-- Next 16 chama o middleware de `proxy`; conferir o suporte do OpenNext antes da Tarefa 6.
-- Pendente de revisão: TOTP aceita o mesmo código de novo dentro da janela; decidir na Tarefa 6.
+- `src/proxy.ts` (middleware do Next 16): o OpenNext aceita, em modo experimental, desde a 1.20.3.
+- CSP com nonce só em `/admin`. Nonce obriga a renderizar a página a cada visita (mais CPU e sem cache), então a loja usa CSP sem nonce, com `'unsafe-inline'` nos scripts. Rever na Tarefa 10 (SRI do Next).
+- TOTP não aceita reuso: `totp_ultimo_passo` guarda o último passo aceito.
+- Login: e-mail inexistente gasta o mesmo PBKDF2 (hash fictício) e tem limite próprio, para o bloqueio não revelar se a conta existe.
+- Códigos de recuperação novos pedem um código atual do autenticador. Trocar a senha derruba todas as sessões e aparelhos confiáveis.
+- `/admin/produtos` é só um placeholder até a Tarefa 8.
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.

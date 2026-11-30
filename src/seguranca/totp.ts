@@ -41,8 +41,9 @@ async function codigoDoPasso(chave: CryptoKey, passo: number) {
   return String((mac.getUint32(inicio) & 0x7fffffff) % 1_000_000).padStart(6, "0");
 }
 
-export async function verificarTotp(segredo: string, codigo: string, agora: Date) {
-  if (!/^\d{6}$/.test(codigo)) return false;
+/** Devolve o passo de 30s do código (janela ±1) ou `null`. Guardar o passo impede reusar o código. */
+export async function passoDoCodigo(segredo: string, codigo: string, agora: Date) {
+  if (!/^\d{6}$/.test(codigo)) return null;
   const chave = await crypto.subtle.importKey(
     "raw",
     deBase32(segredo),
@@ -52,9 +53,13 @@ export async function verificarTotp(segredo: string, codigo: string, agora: Date
   );
   const passo = Math.floor(agora.getTime() / 1000 / PASSO_SEG);
   for (const desvio of [0, -1, 1]) {
-    if (iguais(bytes(await codigoDoPasso(chave, passo + desvio)), bytes(codigo))) return true;
+    if (iguais(bytes(await codigoDoPasso(chave, passo + desvio)), bytes(codigo))) return passo + desvio;
   }
-  return false;
+  return null;
+}
+
+export async function verificarTotp(segredo: string, codigo: string, agora: Date) {
+  return (await passoDoCodigo(segredo, codigo, agora)) !== null;
 }
 
 // 32 símbolos sem os que se confundem (0, 1, l, o): cada byte vira um sem viés.

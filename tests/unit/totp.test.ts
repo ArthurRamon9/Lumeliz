@@ -36,3 +36,10 @@ test("gera 10 códigos de recuperação guardando só o hash", async () => {
   expect(hashes[0]).toBe(await hashCodigo(codigos[0]));
   expect(hashes[0]).not.toContain(codigos[0]);
 });
+
+test("passoDoCodigo devolve o passo usado, para impedir reuso", async () => {
+  const { passoDoCodigo } = await import("@/seguranca/totp");
+  expect(await passoDoCodigo(segredo, "287082", em(59))).toBe(1);
+  expect(await passoDoCodigo(segredo, "287082", em(59 + 30))).toBe(1);
+  expect(await passoDoCodigo(segredo, "000000", em(59))).toBeNull();
+});

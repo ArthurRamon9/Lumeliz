@@ -1,3 +1,4 @@
-# Copie para .dev.vars (fora do git). Em produção: wrangler secret put <NOME>
-TURNSTILE_SECRET=
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=
+# Copie para .dev.vars (fora do git). Em produção: wrangler secret put TURNSTILE_SECRET
+# Local: chaves de teste da Cloudflare, que sempre aprovam (não usar em produção).
+TURNSTILE_SITE_KEY=1x00000000000000000000AA
+TURNSTILE_SECRET=1x0000000000000000000000000000000AA
