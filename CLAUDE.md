@@ -38,13 +38,25 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - `npm run dev` · `npm run preview` (build OpenNext + Worker local) · `npm run deploy`
 - `npm test` · `npm run e2e` · `npm run typecheck` · `npm run lint` · `npm run cf-typegen`
 
-## Andamento (30/11/2026, ramo `fase-1`)
-- Tarefa 1: projeto, testes e CI prontos. **Falta** criar D1/R2 e fazer o deploy: o `wrangler` está logado na conta pessoal; entrar na conta da Lumeliz antes. Depois trocar os `database_id` do `wrangler.jsonc`.
+## Andamento (30/11/2026, ramo `fase-1`, ainda não enviado ao GitHub)
+- **Feito:** Tarefas 2, 3, 4 e 5. Tarefa 1 quase: falta o deploy.
+- **Cloudflare:** conta da Lumeliz, `wrangler` logado nela. D1 `lumeliz` criado e migrado (local e remoto).
+- **Falta na Tarefa 1:** o dono ativar o R2 no painel; depois `wrangler r2 bucket create lumeliz-fotos` e `lumeliz-cache`, e `npm run deploy`.
+- **Próximo:** Tarefa 6 em diante.
+
+### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
+- `Taxas` (margem) inclui `descontoPixPct`; o seed de `taxas` não tem, então juntar com a config `descontoPixPct`.
+- `verificarTotp` e `gerarCodigosRecuperacao` são assíncronas (WebCrypto).
+- PBKDF2 com 100 mil iterações, o máximo do Workers. Medir o tempo de CPU no Worker na Tarefa 6; exige o plano pago.
+- Sessão: 12h parada ou 30 dias no total.
+- Página de tokens em `/dev/tokens` (pasta com `_` é privada no Next). e2e local usa o Edge.
 - Next 16 chama o middleware de `proxy`; conferir o suporte do OpenNext antes da Tarefa 6.
-- Catálogo do fornecedor (pedido 9763): 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
-- Tarefa 4 (preço, slug, margem) feita antes das Tarefas 2 e 3 por não depender delas. `Taxas` inclui `descontoPixPct`.
-- Próximo: Tarefas 2, 3 e 5 em diante.
+- Pendente de revisão: TOTP aceita o mesmo código de novo dentro da janela; decidir na Tarefa 6.
+
+### Catálogo
+- Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
+- Sugerido: importar planilha + fotos em vez de cadastrar à mão (aguarda o dono).
 
 ## Pendências do negócio
 - CNPJ previsto para 02/12/2026. Depois disso:

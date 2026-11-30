@@ -1,25 +1,15 @@
-import { readdirSync, readFileSync } from "node:fs";
 import { eq } from "drizzle-orm";
-import { drizzle } from "drizzle-orm/d1";
 import { afterAll, beforeAll, expect, test } from "vitest";
-import { getPlatformProxy } from "wrangler";
 import { categorias, config, produtos, variacoes } from "@/db/schema";
+import { bancoDeTeste } from "./banco-teste";
 
-const pasta = "src/db/migrations";
-let proxy: Awaited<ReturnType<typeof getPlatformProxy<{ DB: D1Database }>>>;
-let db: ReturnType<typeof drizzle>;
+let db: Awaited<ReturnType<typeof bancoDeTeste>>["db"];
+let fechar: () => Promise<void>;
 
 beforeAll(async () => {
-  proxy = await getPlatformProxy<{ DB: D1Database }>({ persist: false });
-  db = drizzle(proxy.env.DB);
-  for (const arquivo of readdirSync(pasta).filter((f) => f.endsWith(".sql")).sort()) {
-    for (const comando of readFileSync(`${pasta}/${arquivo}`, "utf8").split("--> statement-breakpoint")) {
-      if (comando.trim()) await proxy.env.DB.prepare(comando).run();
-    }
-  }
+  ({ db, fechar } = await bancoDeTeste());
 });
-
-afterAll(() => proxy?.dispose());
+afterAll(() => fechar?.());
 
 const peca = {
   id: "p1",
