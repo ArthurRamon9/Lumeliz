@@ -39,9 +39,10 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - `npm test` · `npm run e2e` · `npm run typecheck` · `npm run lint` · `npm run cf-typegen`
 
 ## Andamento (30/11/2026, ramo `fase-1`, ainda não enviado ao GitHub)
-- **Feito:** Tarefas 2, 3, 4 e 5. Tarefa 1 quase: falta o deploy.
-- **Cloudflare:** conta da Lumeliz, `wrangler` logado nela. D1 `lumeliz` criado e migrado (local e remoto).
-- **Falta na Tarefa 1:** o dono ativar o R2 no painel; depois `wrangler r2 bucket create lumeliz-fotos` e `lumeliz-cache`, e `npm run deploy`.
+- **Feito:** Tarefas 1 a 5.
+- **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
+- **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
+- Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Próximo:** Tarefa 6 em diante.
 
 ### Decisões tomadas durante a construção
