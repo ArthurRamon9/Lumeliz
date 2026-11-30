@@ -35,7 +35,14 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Conferir a documentação atual (Context7) de OpenNext, Next, Drizzle e Motion antes de usar.
 
 ## Comandos
-(Preencher quando a Tarefa 1 do plano criar o projeto.)
+- `npm run dev` · `npm run preview` (build OpenNext + Worker local) · `npm run deploy`
+- `npm test` · `npm run e2e` · `npm run typecheck` · `npm run lint` · `npm run cf-typegen`
+
+## Andamento (30/11/2026, ramo `fase-1`)
+- Tarefa 1: projeto, testes e CI prontos. **Falta** criar D1/R2 e fazer o deploy: o `wrangler` está logado na conta pessoal; entrar na conta da Lumeliz antes. Depois trocar os `database_id` do `wrangler.jsonc`.
+- Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
+- Next 16 chama o middleware de `proxy`; conferir o suporte do OpenNext antes da Tarefa 6.
+- Catálogo do fornecedor (pedido 9763): 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
 
 ## Pendências do negócio
 - CNPJ previsto para 02/12/2026. Depois disso:

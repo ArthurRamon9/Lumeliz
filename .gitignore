@@ -6,3 +6,13 @@ node_modules/
 .env*
 !.env.example
 .playwright-mcp/
+
+# catálogo do fornecedor e planilha com custos (não versionar)
+catalogo-9763/
+.superpowers/
+*.tsbuildinfo
+next-env.d.ts
+coverage/
+test-results/
+playwright-report/
+!.dev.vars.example

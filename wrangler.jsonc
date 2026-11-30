@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "lumeliz",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-27",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "images": { "binding": "IMAGES" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lumeliz" }],
+  // Os database_id são trocados pelo real depois de `wrangler d1 create lumeliz` na conta da Lumeliz.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "lumeliz",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "src/db/migrations"
+    },
+    {
+      "binding": "NEXT_TAG_CACHE_D1",
+      "database_name": "lumeliz",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "FOTOS", "bucket_name": "lumeliz-fotos" },
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "lumeliz-cache" }
+  ],
+  "observability": { "enabled": true }
+}
