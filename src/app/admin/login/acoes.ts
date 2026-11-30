@@ -22,7 +22,8 @@ import { verificarTurnstile } from "@/seguranca/turnstile";
 import { registrarAtividade } from "@/servidor/atividades";
 import { COOKIE_APARELHO, ipDaRequisicao, segredosTurnstile, sessaoAtual } from "@/servidor/autenticacao";
 
-export type EstadoForm = { erro?: string; codigos?: string[] };
+/** `email` volta no erro: o React limpa o formulário depois da ação, e ninguém quer redigitar. */
+export type EstadoForm = { erro?: string; codigos?: string[]; email?: string };
 
 const ERRO_LOGIN = "E-mail ou senha incorretos.";
 const ERRO_BLOQUEIO = "Acesso bloqueado por excesso de tentativas. Tente de novo mais tarde.";
@@ -68,19 +69,20 @@ export async function entrar(_: EstadoForm, form: FormData): Promise<EstadoForm>
     senha: form.get("senha"),
     turnstile: form.get("cf-turnstile-response") ?? "",
   });
-  if (!dados.success) return { erro: ERRO_LOGIN };
+  const email = String(form.get("email") ?? "").slice(0, 200);
+  if (!dados.success) return { erro: ERRO_LOGIN, email };
 
   const db = getDb();
   const agora = new Date();
   const ip = await ipDaRequisicao();
   if (!(await limitePorIp(db, `login:${ip ?? "local"}`, 10, 15 * 60, agora))) {
-    return { erro: "Muitas tentativas deste aparelho. Espere 15 minutos e tente de novo." };
+    return { erro: "Muitas tentativas deste aparelho. Espere 15 minutos e tente de novo.", email };
   }
 
   const { siteKey, segredo } = segredosTurnstile();
-  if (!siteKey || !segredo) return { erro: "A proteção contra robôs não está configurada. Avise o Arthur." };
+  if (!siteKey || !segredo) return { erro: "A proteção contra robôs não está configurada. Avise o Arthur.", email };
   if (!(await verificarTurnstile(dados.data.turnstile, ip, segredo))) {
-    return { erro: "Não deu para confirmar que você não é um robô. Tente de novo." };
+    return { erro: "Não deu para confirmar que você não é um robô. Tente de novo.", email };
   }
 
   const [usuario] = await db.select().from(adminUsuarios).where(eq(adminUsuarios.email, dados.data.email));
@@ -89,13 +91,13 @@ export async function entrar(_: EstadoForm, form: FormData): Promise<EstadoForm>
     // Mesmo limite de uma conta real, para o bloqueio não revelar se o e-mail existe.
     const chave = `email:${await digestHex("SHA-256", dados.data.email)}`;
     const dentro = await limitePorIp(db, chave, 4, 15 * 60, agora);
-    return { erro: dentro ? ERRO_LOGIN : ERRO_BLOQUEIO };
+    return { erro: dentro ? ERRO_LOGIN : ERRO_BLOQUEIO, email };
   }
-  if (bloqueado(usuario, agora)) return { erro: ERRO_BLOQUEIO };
+  if (bloqueado(usuario, agora)) return { erro: ERRO_BLOQUEIO, email };
 
   if (!(await verificarSenha(dados.data.senha, usuario.senhaHash))) {
     const { bloqueadoAte } = await registrarFalha(db, usuario.id, agora);
-    return { erro: bloqueadoAte ? ERRO_BLOQUEIO : ERRO_LOGIN };
+    return { erro: bloqueadoAte ? ERRO_BLOQUEIO : ERRO_LOGIN, email };
   }
 
   const { token, expiraEm } = await criarSessao(db, usuario.id, {

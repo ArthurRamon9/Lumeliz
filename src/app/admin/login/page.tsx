@@ -8,7 +8,6 @@ import { adminUsuarios } from "@/db/schema";
 import { gerarSegredoTotp, urlOtpauth } from "@/seguranca/totp";
 import { segredosTurnstile, sessaoAtual } from "@/servidor/autenticacao";
 import { FormAtivar, FormCodigo, FormEntrar } from "@/componentes/admin/formularios-login";
-import { sair } from "./acoes";
 
 export const metadata: Metadata = { title: "Entrar · Painel Lumeliz" };
 
@@ -48,13 +47,6 @@ export default async function Login() {
           <h1 className="text-lg font-medium text-cafe">{titulo}</h1>
         </header>
         {conteudo}
-        {sessao && (
-          <form action={sair} className="text-center">
-            <button type="submit" className="min-h-11 text-sm text-marrom underline underline-offset-4 hover:text-cafe">
-              Entrar com outra conta
-            </button>
-          </form>
-        )}
       </div>
     </main>
   );

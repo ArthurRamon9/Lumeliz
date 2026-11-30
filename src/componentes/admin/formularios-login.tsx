@@ -2,24 +2,56 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { confirmarCodigo, entrar, type EstadoForm } from "@/app/admin/login/acoes";
+import { confirmarCodigo, entrar, sair, type EstadoForm } from "@/app/admin/login/acoes";
 import { Botao } from "@/componentes/ui/botao";
 import { AvisoErro, Campo } from "@/componentes/ui/campo";
 import { Turnstile } from "./turnstile";
 
 const inicial: EstadoForm = {};
 
+/** Fica dentro do formulário do código, mas envia para `sair` (formAction próprio). */
+function BotaoOutraConta() {
+  return (
+    <button
+      type="submit"
+      formAction={sair}
+      formNoValidate
+      className="mx-auto min-h-11 text-sm text-marrom underline underline-offset-4 hover:text-cafe"
+    >
+      Entrar com outra conta
+    </button>
+  );
+}
+
 export function FormEntrar({ siteKey, nonce }: { siteKey: string; nonce?: string }) {
   const [estado, acao, enviando] = useActionState(entrar, inicial);
   return (
     <form action={acao} className="grid gap-5">
-      <Campo rotulo="E-mail" name="email" type="email" autoComplete="username" required autoFocus />
-      <Campo rotulo="Senha" name="senha" type="password" autoComplete="current-password" required />
-      <Turnstile siteKey={siteKey} nonce={nonce} rodada={estado} />
-      <AvisoErro mensagem={estado.erro} />
-      <Botao type="submit" carregando={enviando} textoCarregando="Entrando…">
-        Entrar
-      </Botao>
+      <Campo
+        rotulo="E-mail"
+        name="email"
+        type="email"
+        autoComplete="username"
+        defaultValue={estado.email}
+        required
+        autoFocus={!estado.email}
+      />
+      <Campo
+        rotulo="Senha"
+        name="senha"
+        type="password"
+        autoComplete="current-password"
+        required
+        autoFocus={!!estado.email}
+      />
+      {/* Turnstile, erro e botão juntos: vazios, não abrem espaço antes do botão. */}
+      <div className="grid gap-3">
+        <Turnstile siteKey={siteKey} nonce={nonce} rodada={estado} />
+        <AvisoErro mensagem={estado.erro} />
+        <Botao type="submit" carregando={enviando} textoCarregando="Entrando…">
+          Entrar
+        </Botao>
+      </div>
     </form>
   );
 }
@@ -41,10 +73,13 @@ export function FormCodigo() {
         <input type="checkbox" name="lembrar" className="size-5 accent-cafe" />
         Lembrar este aparelho por 30 dias
       </label>
-      <AvisoErro mensagem={estado.erro} />
-      <Botao type="submit" carregando={enviando} textoCarregando="Conferindo…">
-        Confirmar
-      </Botao>
+      <div className="grid gap-3">
+        <AvisoErro mensagem={estado.erro} />
+        <Botao type="submit" carregando={enviando} textoCarregando="Conferindo…">
+          Confirmar
+        </Botao>
+      </div>
+      <BotaoOutraConta />
     </form>
   );
 }
@@ -68,9 +103,9 @@ export function FormAtivar({ qr, segredo }: { qr: string; segredo: string }) {
         </ul>
         <Link
           href="/admin"
-          className="inline-grid min-h-12 place-items-center rounded-peca bg-cafe px-6 text-[13px] font-medium tracking-[.12em] text-branco uppercase hover:bg-cafe-2"
+          className="inline-grid min-h-12 place-items-center rounded-peca bg-cafe px-6 text-center text-[13px] font-medium tracking-[.12em] text-branco uppercase hover:bg-cafe-2"
         >
-          Guardei os códigos, entrar no painel
+          Guardei, entrar no painel
         </Link>
       </div>
     );
@@ -92,10 +127,13 @@ export function FormAtivar({ qr, segredo }: { qr: string; segredo: string }) {
         </p>
       </details>
       <Campo rotulo="Código de 6 números" name="codigo" inputMode="numeric" autoComplete="one-time-code" required />
-      <AvisoErro mensagem={estado.erro} />
-      <Botao type="submit" carregando={enviando} textoCarregando="Conferindo…">
-        Ativar e entrar
-      </Botao>
+      <div className="grid gap-3">
+        <AvisoErro mensagem={estado.erro} />
+        <Botao type="submit" carregando={enviando} textoCarregando="Conferindo…">
+          Ativar e entrar
+        </Botao>
+      </div>
+      <BotaoOutraConta />
     </form>
   );
 }

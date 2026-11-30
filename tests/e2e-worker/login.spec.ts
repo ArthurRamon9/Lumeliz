@@ -77,6 +77,9 @@ test("o mesmo código TOTP não serve duas vezes", async ({ page }) => {
   await page.getByLabel("Código do aplicativo autenticador").fill(codigoTotp(totp_segredo, Date.now() - 30_000));
   await page.getByRole("button", { name: "Confirmar" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Código inválido");
+
+  await page.getByRole("button", { name: "Entrar com outra conta" }).click();
+  await expect(page.getByRole("heading", { name: "Painel da loja" })).toBeVisible();
 });
 
 test("5 senhas erradas bloqueiam a conta", async ({ page }) => {

@@ -9,12 +9,12 @@ export default async function Conta() {
   return (
     <div className="grid max-w-3xl gap-10">
       <header className="grid gap-1">
-        <h1 className="font-titulo text-3xl text-cafe">Minha conta</h1>
+        <h1 className="text-cafe">Minha conta</h1>
         <p className="text-marrom">{usuario.email}</p>
       </header>
 
       <section aria-labelledby="t-codigos" className="grid gap-3">
-        <h2 id="t-codigos" className="text-lg font-medium text-cafe">
+        <h2 id="t-codigos" className="text-cafe">
           Códigos de recuperação
         </h2>
         <p className="text-marrom">
@@ -24,7 +24,7 @@ export default async function Conta() {
       </section>
 
       <section aria-labelledby="t-senha" className="grid gap-3">
-        <h2 id="t-senha" className="text-lg font-medium text-cafe">
+        <h2 id="t-senha" className="text-cafe">
           Trocar senha
         </h2>
         <p className="text-marrom">Depois da troca, todos os aparelhos precisam entrar de novo.</p>
@@ -32,7 +32,7 @@ export default async function Conta() {
       </section>
 
       <section aria-labelledby="t-sair" className="grid gap-3">
-        <h2 id="t-sair" className="text-lg font-medium text-cafe">
+        <h2 id="t-sair" className="text-cafe">
           Aparelhos conectados
         </h2>
         <p className="text-marrom">

@@ -38,7 +38,7 @@ export function Campo({ rotulo, erro, dica, className = "", ...resto }: Props) {
 /** Mensagem de erro do formulário inteiro, anunciada pelo leitor de tela. */
 export function AvisoErro({ mensagem }: { mensagem?: string }) {
   return (
-    <p role="alert" className="flex min-h-6 items-start gap-1.5 text-sm text-erro">
+    <p role="alert" className="flex items-start gap-1.5 text-sm text-erro">
       {mensagem && (
         <>
           <CircleAlert aria-hidden size={16} strokeWidth={1.5} className="mt-0.5 shrink-0" />

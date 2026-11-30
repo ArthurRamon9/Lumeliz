@@ -13,7 +13,7 @@ export default async function VisaoGeral() {
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <h1 className="font-titulo text-3xl text-cafe">Olá, {usuario.nome.split(" ")[0]}</h1>
+      <h1 className="text-cafe">Olá, {usuario.nome.split(" ")[0]}</h1>
       <dl className="grid grid-cols-2 gap-4 sm:max-w-md">
         <div className="border border-linha bg-branco p-4">
           <dt className="text-sm text-marrom">Peças cadastradas</dt>

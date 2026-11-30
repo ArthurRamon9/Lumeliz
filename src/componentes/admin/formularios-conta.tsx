@@ -28,10 +28,12 @@ export function FormNovosCodigos() {
   return (
     <form action={acao} className="grid max-w-sm gap-4">
       <Campo rotulo="Código atual do aplicativo" name="codigo" inputMode="numeric" autoComplete="one-time-code" required />
-      <AvisoErro mensagem={estado.erro} />
-      <Botao type="submit" variante="secundario" carregando={enviando}>
-        Gerar novos códigos
-      </Botao>
+      <div className="grid gap-3">
+        <AvisoErro mensagem={estado.erro} />
+        <Botao type="submit" variante="secundario" carregando={enviando}>
+          Gerar novos códigos
+        </Botao>
+      </div>
     </form>
   );
 }
@@ -51,10 +53,12 @@ export function FormTrocarSenha() {
         required
       />
       <Campo rotulo="Repita a nova senha" name="confirmacao" type="password" autoComplete="new-password" required />
-      <AvisoErro mensagem={estado.erro} />
-      <Botao type="submit" variante="secundario" carregando={enviando}>
-        Trocar senha
-      </Botao>
+      <div className="grid gap-3">
+        <AvisoErro mensagem={estado.erro} />
+        <Botao type="submit" variante="secundario" carregando={enviando}>
+          Trocar senha
+        </Botao>
+      </div>
     </form>
   );
 }
