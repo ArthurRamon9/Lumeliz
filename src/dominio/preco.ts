@@ -31,3 +31,6 @@ export function parcelas(totalCentavos: number, maxSemJuros: number, parcelaMini
   while (vezes > 1 && totalCentavos / vezes < parcelaMinimaCentavos) vezes--;
   return { vezes, valorCentavos: Math.round(totalCentavos / vezes) };
 }
+
+const REAIS = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+export const formatarReais = (centavos: number) => REAIS.format(centavos / 100);
