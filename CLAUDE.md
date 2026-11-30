@@ -43,6 +43,8 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
 - Next 16 chama o middleware de `proxy`; conferir o suporte do OpenNext antes da Tarefa 6.
 - Catálogo do fornecedor (pedido 9763): 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
+- Tarefa 4 (preço, slug, margem) feita antes das Tarefas 2 e 3 por não depender delas. `Taxas` inclui `descontoPixPct`.
+- Próximo: Tarefas 2, 3 e 5 em diante.
 
 ## Pendências do negócio
 - CNPJ previsto para 02/12/2026. Depois disso:
@@ -51,3 +53,4 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - comprar o certificado A1.
 - Contador: configurar a tributação no Bling (NCM, CFOP, DIFAL) e confirmar a alíquota do Simples.
 - Fornecedor: confirmar por escrito a garantia e o banho anunciados. As fotos estão autorizadas.
+- Fotos do catálogo parecem geradas ou tratadas por IA: comparar com as peças físicas antes de publicar. LZ067 só tem foto no pulso.
