@@ -1,0 +1,56 @@
+@theme {
+  --color-*: initial;
+  --color-papel: #fcf8f2;
+  --color-creme: #f8f1e8;
+  --color-creme-2: #f1e6d6;
+  --color-linha: #e3d5c1;
+  --color-cafe: #382820;
+  --color-cafe-2: #4d3a2e;
+  --color-marrom: #6a5131;
+  --color-ouro: #b08850;
+  --color-ouro-texto: #86622f;
+  --color-pix: #3f6b4a;
+  --color-alerta: #8a5a0b;
+  --color-erro: #a23b2e;
+  --color-branco: #ffffff;
+
+  --ease-saida: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-entrada: cubic-bezier(0.4, 0, 1, 1);
+
+  --shadow-painel: 0 12px 40px rgb(56 40 32 / 0.14);
+  --radius-peca: 2px;
+  --radius-painel: 12px;
+}
+
+/* "inline" porque as variáveis do next/font são definidas no <html>. */
+@theme inline {
+  --font-titulo: var(--fonte-titulo), Georgia, serif;
+  --font-texto: var(--fonte-texto), system-ui, sans-serif;
+}
+
+:root {
+  /* Nomes curtos usados fora das classes do Tailwind. */
+  --papel: var(--color-papel);
+  --creme: var(--color-creme);
+  --creme-2: var(--color-creme-2);
+  --linha: var(--color-linha);
+  --cafe: var(--color-cafe);
+  --cafe-2: var(--color-cafe-2);
+  --marrom: var(--color-marrom);
+  --ouro: var(--color-ouro);
+  --ouro-texto: var(--color-ouro-texto);
+  --pix: var(--color-pix);
+  --alerta: var(--color-alerta);
+  --erro: var(--color-erro);
+
+  --dur-toque: 120ms;
+  --dur-base: 200ms;
+  --dur-painel: 320ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-base: 120ms;
+    --dur-painel: 120ms;
+  }
+}

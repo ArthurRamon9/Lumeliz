@@ -1,8 +1,8 @@
 export default function Inicio() {
   return (
-    <main>
+    <main className="grid min-h-dvh place-content-center gap-3 p-6 text-center">
       <h1>Lumeliz Semijoias</h1>
-      <p>Loja em construção.</p>
+      <p className="text-marrom">Loja em construção.</p>
     </main>
   );
 }

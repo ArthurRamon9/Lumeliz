@@ -1,1 +1,39 @@
 @import "tailwindcss";
+@import "../estilos/tokens.css";
+
+@layer base {
+  body {
+    @apply bg-papel font-texto text-cafe text-base/[26px];
+    font-variant-numeric: lining-nums;
+    font-synthesis: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    @apply font-titulo font-medium;
+    text-wrap: balance;
+  }
+
+  h1 {
+    @apply text-[32px]/[38px] lg:text-[44px]/[50px];
+  }
+
+  h2 {
+    @apply text-[26px]/[32px] lg:text-[34px]/[40px];
+  }
+
+  h3 {
+    @apply text-[20px]/[26px] font-semibold;
+  }
+
+  b,
+  strong {
+    @apply font-medium;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cafe);
+    outline-offset: 2px;
+  }
+}

@@ -7,18 +7,19 @@
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
   "images": { "binding": "IMAGES" },
   "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "lumeliz" }],
-  // Os database_id são trocados pelo real depois de `wrangler d1 create lumeliz` na conta da Lumeliz.
+  // Conta Cloudflare da Lumeliz.
+  "account_id": "440ad08d5cda14e65c81b1398352fa51",
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "lumeliz",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "717a595d-fc2f-43c3-9c4b-7e61fb697a2a",
       "migrations_dir": "src/db/migrations"
     },
     {
       "binding": "NEXT_TAG_CACHE_D1",
       "database_name": "lumeliz",
-      "database_id": "00000000-0000-0000-0000-000000000000"
+      "database_id": "717a595d-fc2f-43c3-9c4b-7e61fb697a2a"
     }
   ],
   "r2_buckets": [
