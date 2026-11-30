@@ -25,5 +25,6 @@ export function proxy(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+  // Fotos (/img) não passam pelo proxy: a rota já manda os próprios cabeçalhos e economiza CPU.
+  matcher: ["/((?!_next/static|_next/image|img/|favicon.ico).*)"],
 };

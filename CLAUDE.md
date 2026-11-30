@@ -37,16 +37,16 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 ## Comandos
 - `npm run dev` · `npm run preview` (build OpenNext + Worker local) · `npm run deploy`
 - `npm test` · `npm run e2e` · `npm run typecheck` · `npm run lint` · `npm run cf-typegen`
-- `npm run e2e:worker`: login contra o Worker local (`npm run preview`). Contra uma cópia publicada: `E2E_URL`, `E2E_BANCO` e `E2E_CONFIG`.
+- `npm run e2e:worker`: login e fotos contra o Worker local (`npm run preview`). Contra uma cópia publicada: `E2E_URL`, `E2E_BANCO` e `E2E_CONFIG`.
 - Criar admin: `npx tsx scripts/criar-admin.ts --local|--remote [--perfil operacao]`.
 
 ## Andamento (30/11/2026, ramo `fase-1`, enviado ao GitHub)
-- **Feito:** Tarefas 1 a 6.
+- **Feito:** Tarefas 1 a 7.
 - **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
 - **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Próximo:** Tarefa 7 em diante.
+- **Próximo:** Tarefa 8 (produtos no painel). A tela `/admin/produtos/[id]` já existe só com o bloco de fotos.
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
@@ -62,6 +62,14 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Login: e-mail inexistente gasta o mesmo PBKDF2 (hash fictício) e tem limite próprio, para o bloqueio não revelar se a conta existe.
 - Códigos de recuperação novos pedem um código atual do autenticador. Trocar a senha derruba todas as sessões e aparelhos confiáveis.
 - `/admin/produtos` é só um placeholder até a Tarefa 8.
+- **Fotos (Tarefa 7):**
+  - Envio por ação de servidor (limite de 9 MB no `next.config.ts`). O navegador reduz para 1600px em WebP (JPEG onde não gera WebP). O servidor confere o tipo pelos bytes e as medidas pelo `IMAGES.info()` (grátis). Até 12 fotos por peça. Chave `produtos/<produtoId>/<uuid>.<ext>`.
+  - `/img/<chave>?w=` reduz pelo Cloudflare Images e guarda a versão em `variantes/<w>/<formato>/<chave>` no mesmo bucket, para não transformar de novo. Se o Images falhar, entrega o original com cache de 1h.
+  - **Custo do Images:** o grátis dá 5.000 transformações diferentes por mês (formato não conta). Passando disso, as novas falham sem cobrança. 73 peças × 3 fotos × 6 larguras ≈ 1.300.
+  - `/img` fica fora do `proxy.ts` para gastar menos CPU.
+  - "Tirar foto" (câmera) só aparece em tela de toque; "Escolher fotos" deixa escolher da galeria.
+  - Mudanças de foto ainda não invalidam o cache da loja: ligar ao `revalidateTag` na Tarefa 8.
+- **CPU das fotos no plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 4 testes passaram, nenhuma requisição cortada, e o Images gerou AVIF no plano grátis. `/img` já guardada: 10–18 ms; primeira redução: 18–41 ms; envio: 19–29 ms; partidas a frio: 120–360 ms. No `workers.dev` cada visita a uma foto passa pelo Worker. Na Tarefa 12, com domínio próprio, pôr o cache da Cloudflare na frente de `/img` (ou servir `/img` antes do Next) para poupar CPU.
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.

@@ -1,20 +1,9 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { codigoTotp, sqlNoBanco } from "./d1";
+import { entrar } from "./ajudantes";
 import { USUARIO, USUARIO_BLOQUEIO } from "./preparar";
 
 const senha = () => process.env.SENHA_TESTE!;
-
-async function entrar(page: Page, email: string, senhaUsada: string) {
-  await page.getByLabel("E-mail").fill(email);
-  await page.getByLabel("Senha").fill(senhaUsada);
-  // O Turnstile (chave de teste) preenche o token sozinho; espera ele antes de enviar.
-  await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 15_000 });
-  // Espera a resposta: mensagens iguais em seguida não provam que a tentativa nova foi processada.
-  await Promise.all([
-    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/admin/login")),
-    page.getByRole("button", { name: "Entrar" }).click(),
-  ]);
-}
 
 test.describe.configure({ mode: "serial" });
 
