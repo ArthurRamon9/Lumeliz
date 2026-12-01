@@ -2,7 +2,7 @@
 
 Passo a passo para a família. O painel fica em `/admin` no endereço da loja.
 
-> A loja está em https://lumeliz.lumelizsemijoias.workers.dev. **O login só funciona depois dos passos 1 e 3 do fim deste documento.**
+> A loja está em https://lumeliz.lumelizsemijoias.workers.dev. **O login funciona depois que cada pessoa tiver o usuário criado (passo 3 do fim deste documento).**
 
 ## Entrar no painel
 1. Abra o endereço da loja com `/admin` no final.
@@ -60,13 +60,7 @@ Depois de várias senhas erradas, a conta fica bloqueada por um tempo. Espere e 
 A loja já está publicada. No plano grátis, algumas páginas podem dar erro: recarregue. Perto do lançamento, assinar o Workers Paid (US$ 5 por mês).
 
 ### 1. Proteção contra robôs (Turnstile)
-1. No painel da Cloudflare, abra **Turnstile → Add widget**, domínio `lumeliz.lumelizsemijoias.workers.dev`, modo **Managed**.
-2. Coloque a **Site Key** (é pública) em `TURNSTILE_SITE_KEY` no `wrangler.jsonc`.
-3. Guarde a **Secret Key** como segredo do Worker. O comando pede o valor sem mostrá-lo:
-
-```powershell
-npx wrangler secret put TURNSTILE_SECRET
-```
+Já configurado em 01/12/2026 (widget "Lumeliz painel"). Para trocar a chave secreta: `npx wrangler secret put TURNSTILE_SECRET`.
 
 ### 2. Publicar de novo (e a cada mudança)
 ```powershell

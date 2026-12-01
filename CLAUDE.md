@@ -45,8 +45,8 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - **No ar (01/12/2026):** https://lumeliz.lumelizsemijoias.workers.dev com a loja e o painel (Tarefas 1 a 11), sem peças ainda, escondida do Google (`lancado` = `false`). Migrações até a `0003` aplicadas no D1 remoto. Plano grátis.
 - **Decisões do dono (01/12):** a loja fica aberta pelo link, sem Cloudflare Access; o Workers Paid só será assinado perto do lançamento. Até lá, algumas páginas podem falhar por limite de CPU.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
-- **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Tarefa 12, em parte:** publicado e conferido. Falta o dono criar o widget do Turnstile (e o segredo) e os usuários; depois, testar o login no ar. Lighthouse não rodado.
+- **Turnstile (01/12):** widget "Lumeliz painel" criado pela API (o login do wrangler tem `challenge-widgets.write`), chave pública no `wrangler.jsonc`, segredo em `TURNSTILE_SECRET` no Worker. Local usa as chaves de teste em `.dev.vars`. No navegador interno do Claude o desafio não devolveu token: confirmar o login num navegador comum.
+- **Tarefa 12, em parte:** publicado, Turnstile ligado. Falta o dono criar os usuários (`criar-admin.ts --remote`, a senha é dele) e testar o login no ar. Lighthouse não rodado. Imagem de compartilhamento: `src/app/(loja)/opengraph-image.jpg` (logo com "SEMIJOIAS"; fica no grupo da loja porque o `openGraph` do layout substitui o da raiz).
 - Limite do plano grátis: ver medição abaixo. Se atrapalhar o uso, fazer o cache de página inteira ou antecipar o plano pago.
 
 ### Decisões tomadas durante a construção
