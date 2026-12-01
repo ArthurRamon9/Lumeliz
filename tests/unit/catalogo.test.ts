@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fotos, produtos, variacoes } from "@/db/schema";
-import { consultarCartoes, consultarConfig, consultarProduto, selecionar } from "@/servidor/catalogo";
+import { consultarCartoes, consultarConfig, consultarProduto, consultarVitrine, selecionar } from "@/servidor/catalogo";
 import { bancoDeTeste } from "./banco-teste";
 
 let db: Awaited<ReturnType<typeof bancoDeTeste>>["db"];
@@ -10,7 +10,7 @@ beforeAll(async () => {
   ({ db, fechar } = await bancoDeTeste());
   const base = { categoriaId: "cat-brincos", custoCentavos: 1000, precoCentavos: 5000 };
   await db.insert(produtos).values([
-    { ...base, id: "a", slug: "argola-perola", nome: "Argola Pérola", criadoEm: "2026-11-01T00:00:00Z" },
+    { ...base, id: "a", slug: "argola-perola", nome: "Argola Pérola", descricao: "Com zircônia.", criadoEm: "2026-11-01T00:00:00Z" },
     {
       ...base,
       id: "b",
@@ -47,6 +47,13 @@ describe("catálogo da loja", () => {
     });
   });
 
+  it("lê os textos do início e o lançamento, sem prometer o que não foi confirmado", async () => {
+    const v = await consultarVitrine(db);
+    expect(v.heroTitulo).toBe("Brilho para usar do café da manhã ao jantar");
+    expect(v.lancado).toBe(false);
+    expect(JSON.stringify(v)).not.toMatch(/18k|garantia|hipoalerg/i);
+  });
+
   it("não lista peça inativa nem expõe o custo", async () => {
     const cartoes = await consultarCartoes(db);
     expect(cartoes.map((c) => c.id).sort()).toEqual(["a", "b"]);
@@ -69,6 +76,8 @@ describe("catálogo da loja", () => {
     expect(ids({ busca: "perola" })).toEqual(["a"]);
     expect(ids({ busca: "PÉROLA argola" })).toEqual(["a"]);
     expect(ids({ busca: "relógio" })).toEqual([]);
+    // A busca também olha a descrição.
+    expect(ids({ busca: "zircônia" })).toEqual(["a"]);
   });
 
   it("ordena pelo preço do momento: a promoção vencida não conta", async () => {

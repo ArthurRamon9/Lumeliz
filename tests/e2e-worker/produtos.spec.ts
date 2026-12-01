@@ -93,6 +93,23 @@ test("duas abas: a segunda a salvar recebe o aviso de conflito", async () => {
   await expect.poll(() => peca().preco_centavos).toBe(8490);
 });
 
+test("a loja mostra o preço novo logo depois de salvar", async () => {
+  await page.goto("/admin/produtos?busca=coracao");
+  await page.getByRole("switch", { name: "À venda: Anel Coração" }).click();
+  await expect.poll(() => peca().ativo).toBe(1);
+  await page.goto("/p/anel-coracao");
+  // Visita que deixa a página da peça no cache.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Anel Coração");
+
+  await page.goto(endereco);
+  await page.getByLabel("Preço (R$)").fill("94,90");
+  await page.getByLabel("Preço promocional (R$)").fill("");
+  await salvar(page);
+  await expect(page.getByRole("status")).toHaveText("Peça salva.");
+  await page.goto("/p/anel-coracao");
+  await expect(page.getByRole("main")).toContainText(/R\$\s94,90/);
+});
+
 test("pergunta antes de sair com alterações não salvas", async () => {
   await page.goto(endereco);
   await page.getByLabel("Medidas").fill("Aro 16");

@@ -1,4 +1,4 @@
-import type { Viewport } from "next";
+import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ViewTransition } from "react";
@@ -11,9 +11,21 @@ import { Painel } from "@/componentes/loja/painel";
 import { Rodape } from "@/componentes/loja/rodape";
 import { WhatsappFlutuante } from "@/componentes/loja/whatsapp-flutuante";
 import { formatarReais } from "@/dominio/preco";
-import { listarCategorias, obterConfigPublica, type ConfigPublica } from "@/servidor/catalogo";
+import { URL_SITE } from "@/dominio/site";
+import { listarCategorias, obterConfigPublica, obterVitrine, type ConfigPublica } from "@/servidor/catalogo";
 
 export const viewport: Viewport = { viewportFit: "cover" };
+
+export async function generateMetadata(): Promise<Metadata> {
+  await connection();
+  const { lancado } = await obterVitrine();
+  return {
+    metadataBase: new URL(URL_SITE),
+    title: { template: "%s · Lumeliz Semijoias", default: "Lumeliz Semijoias" },
+    openGraph: { siteName: "Lumeliz Semijoias", locale: "pt_BR", type: "website" },
+    robots: { index: lancado, follow: lancado },
+  };
+}
 
 /** Só promessas que saem da configuração da loja. */
 function frasesDaFaixa(c: ConfigPublica) {

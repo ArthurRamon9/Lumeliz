@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { getDbAsync, type Db } from "@/db/client";
 import { categorias, config, fotos, produtos, variacoes } from "@/db/schema";
+import type { Ordem } from "@/dominio/ordens";
 import { precoVigente } from "@/dominio/preco";
 import { slugify } from "@/dominio/slug";
 
@@ -29,6 +30,25 @@ export async function consultarConfig(db: Db): Promise<ConfigPublica> {
   return configEsquema.parse(Object.fromEntries(linhas.map((l) => [l.chave, l.valor])));
 }
 
+const texto = (padrao: string) => z.string().min(1).catch(padrao);
+// Só o que é verdade hoje: banho e garantia entram quando o fornecedor confirmar.
+const vitrineEsquema = z.object({
+  heroOlho: texto("Coleção de lançamento"),
+  heroTitulo: texto("Brilho para usar do café da manhã ao jantar"),
+  heroTexto: texto("Semijoias escolhidas peça por peça pela Lumeliz, para acompanhar o seu dia."),
+  editorialOlho: texto("Guia de estilo"),
+  editorialTitulo: texto("Camadas que conversam entre si"),
+  editorialTexto: texto("Misture correntes de comprimentos diferentes. Comece com um ponto de luz e vá subindo."),
+});
+
+/** Textos do início e a chave de lançamento (libera a loja para os buscadores). */
+export async function consultarVitrine(db: Db) {
+  const linhas = await db.select().from(config);
+  const valores = new Map(linhas.map((l) => [l.chave, l.valor]));
+  const textos = vitrineEsquema.parse(typeof valores.get("vitrine") === "object" ? (valores.get("vitrine") ?? {}) : {});
+  return { ...textos, lancado: valores.get("lancado") === true };
+}
+
 export function consultarCategorias(db: Db) {
   return db.select().from(categorias).orderBy(asc(categorias.ordem), asc(categorias.nome));
 }
@@ -52,15 +72,26 @@ const camposFoto = { produtoId: fotos.produtoId, chave: fotos.chave, alt: fotos.
 
 export async function consultarCartoes(db: Db) {
   const [linhas, estoques, imagens] = await Promise.all([
-    db.select(camposCartao).from(produtos).innerJoin(categorias, eq(produtos.categoriaId, categorias.id)).where(eq(produtos.ativo, true)),
-    db.select({ produtoId: variacoes.produtoId, estoque: variacoes.estoque }).from(variacoes),
+    db
+      .select({ ...camposCartao, descricao: produtos.descricao })
+      .from(produtos)
+      .innerJoin(categorias, eq(produtos.categoriaId, categorias.id))
+      .where(eq(produtos.ativo, true)),
+    db
+      .select({ id: variacoes.id, produtoId: variacoes.produtoId, nome: variacoes.nome, estoque: variacoes.estoque })
+      .from(variacoes)
+      .orderBy(asc(variacoes.ordem)),
     db.select(camposFoto).from(fotos).orderBy(asc(fotos.ordem)),
   ]);
   const estoque = new Map<string, number>();
   for (const v of estoques) estoque.set(v.produtoId, (estoque.get(v.produtoId) ?? 0) + v.estoque);
   const porProduto = Map.groupBy(imagens, (f) => f.produtoId);
-  return linhas.map((p) => ({
+  const opcoes = Map.groupBy(estoques, (v) => v.produtoId);
+  return linhas.map(({ descricao, ...p }) => ({
     ...p,
+    // Nome e descrição sem acento, para a busca.
+    textoBusca: slugify(`${p.nome} ${descricao}`),
+    opcoes: (opcoes.get(p.id) ?? []).map(({ id, nome, estoque }) => ({ id, nome, estoque })),
     estoque: estoque.get(p.id) ?? 0,
     esgotado: !estoque.get(p.id),
     fotos: (porProduto.get(p.id) ?? []).slice(0, 2).map(({ chave, alt, largura, altura }) => ({ chave, alt, largura, altura })),
@@ -72,8 +103,7 @@ export type FiltroCatalogo = {
   categoriaSlug?: string;
   destaque?: boolean;
   busca?: string;
-  /** Na fase 1 ainda não há vendas: "vendidos" ordena por destaque e data. */
-  ordem?: "novidades" | "menor" | "maior" | "vendidos";
+  ordem?: Ordem;
 };
 
 export function selecionar(cartoes: ProdutoCard[], filtro: FiltroCatalogo, agora = new Date()): ProdutoCard[] {
@@ -84,7 +114,7 @@ export function selecionar(cartoes: ProdutoCard[], filtro: FiltroCatalogo, agora
     (c) =>
       (!filtro.categoriaSlug || c.categoriaSlug === filtro.categoriaSlug) &&
       (!filtro.destaque || c.destaque) &&
-      palavras.every((p) => c.slug.includes(p) || slugify(c.nome).includes(p)),
+      palavras.every((p) => c.textoBusca.includes(p) || c.slug.includes(p)),
   );
   const recentes = (a: ProdutoCard, b: ProdutoCard) => b.criadoEm.localeCompare(a.criadoEm);
   const preco = (c: ProdutoCard) => precoVigente(c, agora).centavos;
@@ -148,7 +178,11 @@ export async function listarProdutos(filtro: FiltroCatalogo = {}) {
   return selecionar(await todosCartoes(), filtro);
 }
 
-export function obterProduto(slug: string) {
+export const obterVitrine = unstable_cache(async () => consultarVitrine(await getDbAsync()), ["vitrine"], cache);
+
+export async function obterProduto(slug: string) {
+  // Endereço inventado não cria entrada no cache.
+  if (!(await todosCartoes()).some((c) => c.slug === slug)) return null;
   return unstable_cache(async () => consultarProduto(await getDbAsync(), slug), ["produto", slug], {
     ...cache,
     tags: [...cache.tags, `produto:${slug}`],

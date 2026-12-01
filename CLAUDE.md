@@ -40,13 +40,13 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - `npm run e2e:worker`: login, fotos e produtos contra o Worker local (rodar um arquivo por vez, ex.: `npm run e2e:worker -- produtos`, por causa do limite de login por IP) (`npm run preview`). Contra uma cópia publicada: `E2E_URL`, `E2E_BANCO` e `E2E_CONFIG`.
 - Criar admin: `npx tsx scripts/criar-admin.ts --local|--remote [--perfil operacao]`.
 
-## Andamento (30/11/2026, ramo `fase-1`, enviado ao GitHub)
-- **Feito:** Tarefas 1 a 9.
+## Andamento (01/12/2026, ramo `fase-1`, enviado ao GitHub)
+- **Feito:** Tarefas 1 a 10.
 - **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
 - **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Próximo:** Tarefa 10 (início, categoria, busca e produto).
+- **Próximo:** Tarefa 11 (sacola).
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
@@ -77,12 +77,22 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - **CPU das fotos no plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 4 testes passaram, nenhuma requisição cortada, e o Images gerou AVIF no plano grátis. `/img` já guardada: 10–18 ms; primeira redução: 18–41 ms; envio: 19–29 ms; partidas a frio: 120–360 ms. No `workers.dev` cada visita a uma foto passa pelo Worker. Na Tarefa 12, com domínio próprio, pôr o cache da Cloudflare na frente de `/img` (ou servir `/img` antes do Next) para poupar CPU.
 - **Moldura da loja (Tarefa 9):**
   - Sem a biblioteca Motion: painéis (`<dialog>`, `componentes/loja/painel.tsx`), cascata e transições são CSS no `globals.css` (menos JavaScript).
-  - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. **Na Tarefa 10, medir a CPU e avaliar cache da página inteira.** Não usar `force-dynamic` (desliga o `unstable_cache`).
+  - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. **CPU da loja ainda não medida na Cloudflare:** medir numa cópia temporária antes da Tarefa 12 e avaliar cache da página inteira. Não usar `force-dynamic` (desliga o `unstable_cache`).
   - Leituras da loja em `servidor/catalogo.ts`: nunca selecionam o custo; o preço vigente é calculado fora do cache; a busca filtra em memória.
   - Cabeçalho usa o logo sem "SEMIJOIAS" (`public/marca/logo.webp`): no tamanho do cabeçalho o texto pequeno ficava ilegível.
-  - **Pendente para a Tarefa 10:** os links `/c/<slug>` e a busca `/busca` ainda dão 404; conferir a troca de página (View Transitions) e usar `FotoCompartilhada` no card e na página da peça; o Início é provisório.
   - **Tarefa 11:** contador no ícone da sacola e conteúdo do painel (hoje só "Sua sacola está vazia").
   - e2e da moldura roda no `npm run e2e` (servidor de desenvolvimento) e precisa das migrações aplicadas no D1 local.
+- **Páginas da loja (Tarefa 10):**
+  - `/` , `/c/<slug>`, `/busca` (sem termo = todas as peças) e `/p/<slug>`; `sitemap.ts` e `robots.ts`.
+  - Lançar: config `lancado` = `true` libera robots e a indexação.
+  - Textos do início na config `vitrine` (migração `0003`), sem banho 18k, garantia ou "hipoalergênica" até o fornecedor confirmar.
+  - Fotos do início saem das próprias peças (destaque no topo, um colar no editorial); sem foto, aparece a estrela da marca.
+  - Fora por falta de material ou de fase: "Lumeliz em uso" (faltam fotos/vídeos próprios), newsletter (precisa de e-mail, cupom e política de privacidade), frete por CEP (fase 2).
+  - `URL_SITE` fica em `src/dominio/site.ts`: trocar quando o domínio entrar.
+  - `obterProduto` só cria cache para slug que existe. CSP da loja segue com `'unsafe-inline'`; como a loja renderiza a cada visita, dá para usar nonce se o cache de página inteira for descartado.
+  - **Tarefa 11:** `componentes/loja/botao-adicionar.tsx` está desligado de propósito; é o ponto de ligação da sacola (card e página da peça).
+  - Migração `0003` ainda não aplicada no D1 remoto (`npm run db:migrar:remoto` na Tarefa 12; sem ela valem os mesmos textos padrão).
+  - e2e `tests/e2e/vitrine.spec.ts` semeia 3 peças no D1/R2 local e usa `cache-control: no-cache` para pular o cache em desenvolvimento.
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
