@@ -108,7 +108,8 @@ const main = async () => {
       ...["d1", "execute", banco, alvo, "--command", comando],
       ...(config ? ["-c", config] : []),
     ],
-    { stdio: ["ignore", "inherit", "inherit"] },
+    // Com o terminal ligado, o wrangler pode renovar o login da Cloudflare se precisar.
+    { stdio: tty ? "inherit" : ["ignore", "inherit", "inherit"] },
   );
   if (resultado.status !== 0) process.exit(resultado.status ?? 1);
   console.log(`Usuário ${email} criado. No primeiro acesso, ele ativa a verificação em duas etapas.`);
