@@ -23,7 +23,7 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - **Contas:**
   - Cloudflare em conta própria da Lumeliz (e-mail da empresa, 2FA).
   - Código em `ArthurRamon9/Lumeliz` (privado), branch `main`.
-- **Entrega:** tudo por Correios, sem retirada ou motoboy. Lançar só com a compra 100% funcionando; até lá, `workers.dev` trancado por Cloudflare Access.
+- **Entrega:** tudo por Correios, sem retirada ou motoboy. Lançar só com a compra 100% funcionando; até lá, `workers.dev` aberto só para quem tem o link (decisão de 01/12).
 - **Princípio do dono:** automatizar o máximo. A mãe só embala, cola o PDF impresso e leva ao Correio.
 - **Fora da v1:** brinde e modo escuro (v2). Prova social só real, nunca inventada.
 
@@ -42,12 +42,12 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 
 ## Andamento (01/12/2026, ramo `fase-1`, enviado ao GitHub)
 - **Feito:** Tarefas 1 a 11.
-- **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
-- **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
+- **No ar (01/12/2026):** https://lumeliz.lumelizsemijoias.workers.dev com a loja e o painel (Tarefas 1 a 11), sem peças ainda, escondida do Google (`lancado` = `false`). Migrações até a `0003` aplicadas no D1 remoto. Plano grátis.
+- **Decisões do dono (01/12):** a loja fica aberta pelo link, sem Cloudflare Access; o Workers Paid só será assinado perto do lançamento. Até lá, algumas páginas podem falhar por limite de CPU.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Tarefa 12, em parte:** `docs/operacao.md` e `README.md` prontos. Falta o que depende do dono (decisão do plano, Access, Turnstile, usuários) e a verificação final (Lighthouse não rodado). **Nada das Tarefas 6 a 11 foi publicado em produção.**
-- **⚠️ BLOQUEIO antes de publicar:** o plano grátis não dá conta da loja (ver medição abaixo). Decisão do dono pendente.
+- **Tarefa 12, em parte:** publicado e conferido. Falta o dono criar o widget do Turnstile (e o segredo) e os usuários; depois, testar o login no ar. Lighthouse não rodado.
+- Limite do plano grátis: ver medição abaixo. Se atrapalhar o uso, fazer o cache de página inteira ou antecipar o plano pago.
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.

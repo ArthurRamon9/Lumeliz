@@ -2,7 +2,7 @@
 
 Passo a passo para a família. O painel fica em `/admin` no endereço da loja.
 
-> **Ainda não está no ar.** O login só funciona depois que a publicação (parte final deste documento) for feita.
+> A loja está em https://lumeliz.lumelizsemijoias.workers.dev. **O login só funciona depois dos passos 1 e 3 do fim deste documento.**
 
 ## Entrar no painel
 1. Abra o endereço da loja com `/admin` no final.
@@ -57,23 +57,10 @@ Depois de várias senhas erradas, a conta fica bloqueada por um tempo. Espere e 
 
 ## Publicação (para o Arthur)
 
-### 1. Antes de publicar
-A medição de 01/12/2026 mostrou que o **plano grátis da Cloudflare corta páginas da loja** por excesso de processamento. Resolver isso antes (Workers Paid, US$ 5 por mês, ou mudança no cache das páginas). Detalhes no `CLAUDE.md`.
+A loja já está publicada. No plano grátis, algumas páginas podem dar erro: recarregue. Perto do lançamento, assinar o Workers Paid (US$ 5 por mês).
 
-### 2. Trancar o endereço com o Cloudflare Access
-Faça **antes** de publicar o painel. No painel da Cloudflare da Lumeliz:
-1. Abra **Zero Trust**. No primeiro uso ele pede um nome de equipe e um plano: escolha o **Free** e confira se o valor é zero antes de confirmar.
-2. Vá em **Access → Applications → Add an application → Self-hosted**.
-3. Endereço: `lumeliz.lumelizsemijoias.workers.dev`, com o caminho vazio (o site inteiro).
-4. Duração da sessão: **30 dias**.
-5. Crie uma política **Allow** com a regra **Emails** e os e-mails da família.
-6. Método de login: **One-time PIN** (código por e-mail).
-7. Salve e abra o site numa janela anônima: tem que pedir o código.
-
-Os nomes dos menus podem mudar. Se aparecer cobrança, pare.
-
-### 3. Proteção contra robôs (Turnstile)
-1. No painel, abra **Turnstile → Add widget**, domínio `lumeliz.lumelizsemijoias.workers.dev`, modo **Managed**.
+### 1. Proteção contra robôs (Turnstile)
+1. No painel da Cloudflare, abra **Turnstile → Add widget**, domínio `lumeliz.lumelizsemijoias.workers.dev`, modo **Managed**.
 2. Coloque a **Site Key** (é pública) em `TURNSTILE_SITE_KEY` no `wrangler.jsonc`.
 3. Guarde a **Secret Key** como segredo do Worker. O comando pede o valor sem mostrá-lo:
 
@@ -81,7 +68,7 @@ Os nomes dos menus podem mudar. Se aparecer cobrança, pare.
 npx wrangler secret put TURNSTILE_SECRET
 ```
 
-### 4. Banco e publicação
+### 2. Publicar de novo (e a cada mudança)
 ```powershell
 npm run db:migrar:remoto
 ```
@@ -90,7 +77,7 @@ npm run db:migrar:remoto
 npm run deploy
 ```
 
-### 5. Criar os usuários (um para cada pessoa)
+### 3. Criar os usuários (um para cada pessoa)
 ```powershell
 npx tsx scripts/criar-admin.ts --remote
 ```
@@ -98,4 +85,4 @@ npx tsx scripts/criar-admin.ts --remote
 Cada pessoa faz o primeiro acesso e ativa o código no celular.
 
 ### Quando a loja for lançada
-Mudar a configuração `lancado` para `true` no banco (libera o Google), trocar o endereço em `src/dominio/site.ts` pelo domínio próprio e retirar o Access da loja, mantendo-o em `/admin`.
+Mudar a configuração `lancado` para `true` no banco (libera o Google) e trocar o endereço em `src/dominio/site.ts` pelo domínio próprio.

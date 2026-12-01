@@ -46,7 +46,8 @@ export function FormEntrar({ siteKey, nonce }: { siteKey: string; nonce?: string
       />
       {/* Turnstile, erro e botão juntos: vazios, não abrem espaço antes do botão. */}
       <div className="grid gap-3">
-        <Turnstile siteKey={siteKey} nonce={nonce} rodada={estado} />
+        {/* Sem chave o widget derruba a página; a ação já recusa o login e explica. */}
+        {siteKey && <Turnstile siteKey={siteKey} nonce={nonce} rodada={estado} />}
         <AvisoErro mensagem={estado.erro} />
         <Botao type="submit" carregando={enviando} textoCarregando="Entrando…">
           Entrar
