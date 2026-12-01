@@ -1,13 +1,13 @@
-import { House, LayoutGrid, Search, ShoppingBag } from "lucide-react";
+import { House, LayoutGrid, Search } from "lucide-react";
 import Link from "next/link";
 import { PAINEL_BUSCA, PAINEL_CATEGORIAS, PAINEL_SACOLA } from "./abrir-painel";
 import { BotaoPainel } from "./botao-painel";
+import { IconeSacola } from "./contador-sacola";
 
 const item = "grid min-h-16 cursor-pointer content-center justify-items-center gap-1 text-xs hover:bg-creme-2";
 const botoes = [
   { painel: PAINEL_CATEGORIAS, rotulo: "Categorias", Icone: LayoutGrid },
   { painel: PAINEL_BUSCA, rotulo: "Buscar", Icone: Search },
-  { painel: PAINEL_SACOLA, rotulo: "Sacola", Icone: ShoppingBag },
 ];
 
 export function MenuInferior() {
@@ -26,6 +26,10 @@ export function MenuInferior() {
           {rotulo}
         </BotaoPainel>
       ))}
+      <BotaoPainel painel={PAINEL_SACOLA} className={item}>
+        <IconeSacola className="size-5" />
+        <span aria-hidden>Sacola</span>
+      </BotaoPainel>
     </nav>
   );
 }

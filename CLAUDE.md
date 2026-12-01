@@ -41,12 +41,12 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Criar admin: `npx tsx scripts/criar-admin.ts --local|--remote [--perfil operacao]`.
 
 ## Andamento (01/12/2026, ramo `fase-1`, enviado ao GitHub)
-- **Feito:** Tarefas 1 a 10.
+- **Feito:** Tarefas 1 a 11.
 - **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
 - **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Próximo:** Tarefa 11 (sacola).
+- **Próximo:** Tarefa 12 (publicação trancada e verificação final).
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
@@ -80,7 +80,6 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. **CPU da loja ainda não medida na Cloudflare:** medir numa cópia temporária antes da Tarefa 12 e avaliar cache da página inteira. Não usar `force-dynamic` (desliga o `unstable_cache`).
   - Leituras da loja em `servidor/catalogo.ts`: nunca selecionam o custo; o preço vigente é calculado fora do cache; a busca filtra em memória.
   - Cabeçalho usa o logo sem "SEMIJOIAS" (`public/marca/logo.webp`): no tamanho do cabeçalho o texto pequeno ficava ilegível.
-  - **Tarefa 11:** contador no ícone da sacola e conteúdo do painel (hoje só "Sua sacola está vazia").
   - e2e da moldura roda no `npm run e2e` (servidor de desenvolvimento) e precisa das migrações aplicadas no D1 local.
 - **Páginas da loja (Tarefa 10):**
   - `/` , `/c/<slug>`, `/busca` (sem termo = todas as peças) e `/p/<slug>`; `sitemap.ts` e `robots.ts`.
@@ -90,9 +89,14 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - Fora por falta de material ou de fase: "Lumeliz em uso" (faltam fotos/vídeos próprios), newsletter (precisa de e-mail, cupom e política de privacidade), frete por CEP (fase 2).
   - `URL_SITE` fica em `src/dominio/site.ts`: trocar quando o domínio entrar.
   - `obterProduto` só cria cache para slug que existe. CSP da loja segue com `'unsafe-inline'`; como a loja renderiza a cada visita, dá para usar nonce se o cache de página inteira for descartado.
-  - **Tarefa 11:** `componentes/loja/botao-adicionar.tsx` está desligado de propósito; é o ponto de ligação da sacola (card e página da peça).
   - Migração `0003` ainda não aplicada no D1 remoto (`npm run db:migrar:remoto` na Tarefa 12; sem ela valem os mesmos textos padrão).
   - e2e `tests/e2e/vitrine.spec.ts` semeia 3 peças no D1/R2 local e usa `cache-control: no-cache` para pular o cache em desenvolvimento.
+- **Sacola (Tarefa 11):**
+  - `src/sacola/sacola.ts` (regras puras) e `use-sacola.ts` (`localStorage['lumeliz-sacola-v1']`, sincroniza entre abas). Guarda só ids e quantidade.
+  - `POST /api/sacola/resumo` lê preço e estoque direto do D1, sem cache; peça inativa ou sem estoque volta como esgotada. Sem cookies.
+  - Com uma opção só, o "+" do card adiciona direto.
+  - "Finalizar compra" e "Comprar agora" desligados até a fase 2.
+- Testes no servidor local: `TaskStop`/Ctrl+C no `npm run preview` pode deixar `wrangler` e `workerd` rodando no Windows (porta 8787 presa e máquina lenta); conferir antes de uma nova rodada.
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.

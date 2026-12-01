@@ -143,6 +143,37 @@
   }
 }
 
+/* Barra do frete grátis. */
+.barra-frete {
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  background: var(--creme-2);
+}
+.barra-frete::-webkit-progress-bar {
+  background: var(--creme-2);
+}
+.barra-frete::-webkit-progress-value {
+  background: var(--pix);
+  transition: width var(--dur-base) var(--ease-saida);
+}
+.barra-frete::-moz-progress-bar {
+  background: var(--pix);
+}
+
+/* O número da sacola dá um pulo leve quando muda. */
+@media (prefers-reduced-motion: no-preference) {
+  .pulso {
+    animation: pulso var(--dur-painel) var(--ease-saida);
+  }
+}
+@keyframes pulso {
+  50% {
+    scale: 1.35;
+  }
+}
+
 /* Troca de página: o conteúdo faz um fade curto; cabeçalho, menu e WhatsApp ficam parados. */
 .cabecalho-loja {
   view-transition-name: cabecalho-loja;

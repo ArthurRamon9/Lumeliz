@@ -9,7 +9,7 @@ import { OpcoesVariacao, primeiraDisponivel, type Opcao } from "./opcoes-variaca
 const passo = "grid size-12 cursor-pointer place-items-center hover:bg-creme-2 disabled:cursor-default disabled:opacity-40";
 
 /** Opção, quantidade (limitada ao estoque) e botões de compra. */
-export function PainelCompra({ opcoes }: { opcoes: Opcao[] }) {
+export function PainelCompra({ produtoId, opcoes }: { produtoId: string; opcoes: Opcao[] }) {
   const [escolhida, setEscolhida] = useState(() => primeiraDisponivel(opcoes));
   const [quantidade, setQuantidade] = useState(1);
   const estoque = opcoes.find((o) => o.id === escolhida)?.estoque ?? 0;
@@ -51,7 +51,7 @@ export function PainelCompra({ opcoes }: { opcoes: Opcao[] }) {
           </p>
         )}
       </div>
-      <BotaoAdicionar />
+      <BotaoAdicionar key={escolhida} produtoId={produtoId} variacaoId={escolhida} qtd={quantidade} estoque={estoque} />
       <Botao variante="secundario" tamanho="g" disabled>
         Comprar agora · Disponível no lançamento
       </Botao>

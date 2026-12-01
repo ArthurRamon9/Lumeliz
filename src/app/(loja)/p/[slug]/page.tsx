@@ -107,7 +107,7 @@ export default async function PaginaProduto({ params }: { params: Params }) {
               <h1>{p.nome}</h1>
             </div>
             <BlocoPreco produto={p} config={config} tamanho="pagina" />
-            <PainelCompra opcoes={p.variacoes} />
+            <PainelCompra key={p.id} produtoId={p.id} opcoes={p.variacoes} />
             <a
               href={linkWhatsapp(config.whatsapp, `Olá! Tenho interesse na peça ${p.nome} (${url})`)}
               target="_blank"

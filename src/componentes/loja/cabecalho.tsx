@@ -1,8 +1,9 @@
-import { Search, ShoppingBag } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import type { Categoria } from "@/servidor/catalogo";
 import { PAINEL_BUSCA, PAINEL_SACOLA } from "./abrir-painel";
 import { BotaoPainel } from "./botao-painel";
+import { IconeSacola } from "./contador-sacola";
 import { EsconderAoRolar } from "./esconder-ao-rolar";
 
 const botao = "grid size-11 cursor-pointer place-items-center rounded-peca hover:bg-creme-2";
@@ -30,9 +31,8 @@ export function Cabecalho({ categorias }: { categorias: Categoria[] }) {
           <BotaoPainel id="botao-busca" painel={PAINEL_BUSCA} aria-label="Buscar" aria-keyshortcuts="/" className={botao}>
             <Search aria-hidden strokeWidth={1.5} />
           </BotaoPainel>
-          {/* A contagem de itens entra com a sacola (Tarefa 11). */}
-          <BotaoPainel painel={PAINEL_SACOLA} aria-label="Sacola" className={botao}>
-            <ShoppingBag aria-hidden strokeWidth={1.5} />
+          <BotaoPainel painel={PAINEL_SACOLA} className={botao}>
+            <IconeSacola />
           </BotaoPainel>
         </div>
       </div>

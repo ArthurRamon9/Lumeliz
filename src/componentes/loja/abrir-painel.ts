@@ -9,6 +9,7 @@ export function abrirPainel(id: string, quemAbriu?: HTMLElement | null) {
   quemAbriu?.focus();
   painel.removeAttribute("data-fechando");
   painel.showModal();
+  painel.dispatchEvent(new Event("painel-aberto"));
 }
 
 export async function fecharPainel(painel: HTMLDialogElement) {

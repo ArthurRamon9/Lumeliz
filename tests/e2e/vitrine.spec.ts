@@ -40,6 +40,9 @@ test("o + abre a escolha de variação com a esgotada desabilitada", async ({ pa
   const painel = page.getByRole("dialog", { name: VITRINE.promo.nome });
   await expect(painel.getByRole("radio", { name: "Dourado" })).toBeChecked();
   await expect(painel.getByRole("radio", { name: /Ródio/ })).toBeDisabled();
+  await painel.getByRole("button", { name: "Adicionar à sacola" }).click();
+  await expect(page.getByRole("dialog", { name: "Sua sacola" })).toContainText(VITRINE.promo.nome);
+  await expect(painel).toBeHidden();
 });
 
 test("peça inativa e categoria inexistente dão 404", async ({ page }) => {

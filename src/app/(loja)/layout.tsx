@@ -2,13 +2,14 @@ import type { Metadata, Viewport } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { ViewTransition } from "react";
-import { PAINEL_CATEGORIAS, PAINEL_SACOLA } from "@/componentes/loja/abrir-painel";
+import { PAINEL_CATEGORIAS } from "@/componentes/loja/abrir-painel";
 import { BuscaDialogo } from "@/componentes/loja/busca-dialogo";
 import { Cabecalho } from "@/componentes/loja/cabecalho";
 import { Faixa } from "@/componentes/loja/faixa";
 import { MenuInferior } from "@/componentes/loja/menu-inferior";
 import { Painel } from "@/componentes/loja/painel";
 import { Rodape } from "@/componentes/loja/rodape";
+import { SacolaPainel } from "@/componentes/loja/sacola-painel";
 import { WhatsappFlutuante } from "@/componentes/loja/whatsapp-flutuante";
 import { formatarReais } from "@/dominio/preco";
 import { URL_SITE } from "@/dominio/site";
@@ -71,9 +72,7 @@ export default async function LayoutLoja({ children }: LayoutProps<"/">) {
           ))}
         </ul>
       </Painel>
-      <Painel id={PAINEL_SACOLA} titulo="Sua sacola" posicao="lateral">
-        <p className="text-marrom">Sua sacola está vazia.</p>
-      </Painel>
+      <SacolaPainel config={config} />
     </>
   );
 }

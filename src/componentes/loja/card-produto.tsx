@@ -47,7 +47,7 @@ export function CardProduto({ produto, config }: { produto: ProdutoCard; config:
         </ul>
         {!produto.esgotado && (
           <div className="absolute right-2 bottom-2 z-10">
-            <SeletorVariacao nome={produto.nome} opcoes={produto.opcoes} />
+            <SeletorVariacao produtoId={produto.id} nome={produto.nome} opcoes={produto.opcoes} />
           </div>
         )}
       </div>
