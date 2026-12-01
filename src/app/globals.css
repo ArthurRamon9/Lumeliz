@@ -37,3 +37,171 @@
     outline-offset: 2px;
   }
 }
+
+/* Painéis deslizantes (<dialog>): entram em --dur-painel e saem em 70% do tempo. */
+@layer components {
+  .painel {
+    position: fixed;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    max-width: 100%;
+    max-height: 100%;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    opacity: 0;
+    translate: var(--fora);
+    transition-property: opacity, translate, display, overlay;
+    transition-duration: calc(var(--dur-painel) * 0.7);
+    transition-timing-function: var(--ease-entrada);
+    transition-behavior: allow-discrete;
+  }
+
+  .painel[open]:not([data-fechando]) {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: var(--dur-painel);
+    transition-timing-function: var(--ease-saida);
+
+    @starting-style {
+      opacity: 0;
+      translate: var(--fora);
+    }
+  }
+
+  .painel::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: calc(var(--dur-painel) * 0.7);
+    transition-behavior: allow-discrete;
+  }
+
+  .painel[open]:not([data-fechando])::backdrop {
+    background: rgb(56 40 32 / 0.4);
+    transition-duration: var(--dur-painel);
+
+    @starting-style {
+      background: transparent;
+    }
+  }
+
+  .painel-topo {
+    --fora: 0 -100%;
+    inset: 0 0 auto;
+    width: 100%;
+  }
+
+  .painel-inferior {
+    --fora: 0 100%;
+    inset: auto 0 0;
+    width: 100%;
+    border-radius: var(--radius-painel) var(--radius-painel) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* Sacola: sobe de baixo no celular e desliza da direita no computador. */
+  .painel-lateral {
+    --fora: 0 100%;
+    inset: auto 0 0;
+    width: 100%;
+    min-height: 50dvh;
+    border-radius: var(--radius-painel) var(--radius-painel) 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+
+    @media (width >= 64rem) {
+      --fora: 100% 0;
+      inset: 0 0 0 auto;
+      width: 26rem;
+      height: 100%;
+      border-radius: 0;
+    }
+  }
+
+  /* O cabeçalho só se esconde no celular e nunca com o foco do teclado dentro dele. */
+  .cabecalho-loja[data-escondido]:not(:focus-within) {
+    @media (width < 64rem) {
+      translate: 0 -100%;
+    }
+  }
+
+  [data-revelar="esperando"] {
+    opacity: 0;
+    translate: 0 8px;
+  }
+
+  [data-revelar="visto"] {
+    transition: opacity var(--dur-painel) var(--ease-saida), translate var(--dur-painel) var(--ease-saida);
+    transition-delay: calc(var(--ordem) * 40ms);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cabecalho-loja {
+    transition: translate var(--dur-painel) var(--ease-saida);
+  }
+}
+
+/* Troca de página: o conteúdo faz um fade curto; cabeçalho, menu e WhatsApp ficam parados. */
+.cabecalho-loja {
+  view-transition-name: cabecalho-loja;
+}
+.menu-inferior {
+  view-transition-name: menu-inferior;
+}
+.whatsapp-flutuante {
+  view-transition-name: whatsapp;
+}
+
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(*) {
+  animation-duration: var(--dur-painel);
+  animation-timing-function: var(--ease-saida);
+}
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: var(--dur-painel);
+}
+::view-transition-group(cabecalho-loja),
+::view-transition-group(menu-inferior),
+::view-transition-group(whatsapp) {
+  animation: none;
+  z-index: 100;
+}
+::view-transition-old(cabecalho-loja),
+::view-transition-old(menu-inferior),
+::view-transition-old(whatsapp) {
+  display: none;
+}
+::view-transition-new(cabecalho-loja),
+::view-transition-new(menu-inferior),
+::view-transition-new(whatsapp) {
+  animation: none;
+}
+
+/* Movimento reduzido: nada desliza nem voa, só fades de 120ms. */
+@media (prefers-reduced-motion: reduce) {
+  .painel,
+  .painel[open]:not([data-fechando]) {
+    --fora: 0 0;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+
+  [data-revelar="esperando"] {
+    translate: 0 0;
+  }
+
+  [data-revelar="visto"] {
+    transition-delay: 0s;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+}

@@ -1,0 +1,156 @@
+import { and, asc, eq } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
+import { z } from "zod";
+import { getDbAsync, type Db } from "@/db/client";
+import { categorias, config, fotos, produtos, variacoes } from "@/db/schema";
+import { precoVigente } from "@/dominio/preco";
+import { slugify } from "@/dominio/slug";
+
+/**
+ * Leituras da loja. Nunca selecionam o custo.
+ * O cache guarda os campos crus de preço: a promoção vence por data, então o preço do momento
+ * é calculado depois (`precoVigente`), fora do cache.
+ */
+
+const inteiro = (padrao: number) => z.number().int().nonnegative().catch(padrao);
+const configEsquema = z.object({
+  descontoPixPct: inteiro(0),
+  maxParcelasSemJuros: inteiro(1),
+  parcelaMinimaCentavos: inteiro(0),
+  freteGratisAcimaCentavos: inteiro(0),
+  whatsapp: z.string().regex(/^\d{10,15}$/).catch("5551995414246"),
+  cnpj: z.string().min(1).nullable().catch(null),
+});
+export type ConfigPublica = z.infer<typeof configEsquema>;
+
+export async function consultarConfig(db: Db): Promise<ConfigPublica> {
+  const linhas = await db.select().from(config);
+  // O esquema descarta as chaves que não são públicas (ex.: taxas).
+  return configEsquema.parse(Object.fromEntries(linhas.map((l) => [l.chave, l.valor])));
+}
+
+export function consultarCategorias(db: Db) {
+  return db.select().from(categorias).orderBy(asc(categorias.ordem), asc(categorias.nome));
+}
+export type Categoria = Awaited<ReturnType<typeof consultarCategorias>>[number];
+
+const camposCartao = {
+  id: produtos.id,
+  slug: produtos.slug,
+  nome: produtos.nome,
+  categoriaSlug: categorias.slug,
+  precoCentavos: produtos.precoCentavos,
+  promoCentavos: produtos.promoCentavos,
+  promoInicio: produtos.promoInicio,
+  promoFim: produtos.promoFim,
+  novo: produtos.novo,
+  destaque: produtos.destaque,
+  ordemDestaque: produtos.ordemDestaque,
+  criadoEm: produtos.criadoEm,
+};
+const camposFoto = { produtoId: fotos.produtoId, chave: fotos.chave, alt: fotos.alt, largura: fotos.largura, altura: fotos.altura };
+
+export async function consultarCartoes(db: Db) {
+  const [linhas, estoques, imagens] = await Promise.all([
+    db.select(camposCartao).from(produtos).innerJoin(categorias, eq(produtos.categoriaId, categorias.id)).where(eq(produtos.ativo, true)),
+    db.select({ produtoId: variacoes.produtoId, estoque: variacoes.estoque }).from(variacoes),
+    db.select(camposFoto).from(fotos).orderBy(asc(fotos.ordem)),
+  ]);
+  const estoque = new Map<string, number>();
+  for (const v of estoques) estoque.set(v.produtoId, (estoque.get(v.produtoId) ?? 0) + v.estoque);
+  const porProduto = Map.groupBy(imagens, (f) => f.produtoId);
+  return linhas.map((p) => ({
+    ...p,
+    estoque: estoque.get(p.id) ?? 0,
+    esgotado: !estoque.get(p.id),
+    fotos: (porProduto.get(p.id) ?? []).slice(0, 2).map(({ chave, alt, largura, altura }) => ({ chave, alt, largura, altura })),
+  }));
+}
+export type ProdutoCard = Awaited<ReturnType<typeof consultarCartoes>>[number];
+
+export type FiltroCatalogo = {
+  categoriaSlug?: string;
+  destaque?: boolean;
+  busca?: string;
+  /** Na fase 1 ainda não há vendas: "vendidos" ordena por destaque e data. */
+  ordem?: "novidades" | "menor" | "maior" | "vendidos";
+};
+
+export function selecionar(cartoes: ProdutoCard[], filtro: FiltroCatalogo, agora = new Date()): ProdutoCard[] {
+  const palavras = slugify(filtro.busca ?? "").split("-").filter(Boolean);
+  // Busca só com símbolos não acha nada, em vez de listar tudo.
+  if (filtro.busca?.trim() && !palavras.length) return [];
+  const escolhidos = cartoes.filter(
+    (c) =>
+      (!filtro.categoriaSlug || c.categoriaSlug === filtro.categoriaSlug) &&
+      (!filtro.destaque || c.destaque) &&
+      palavras.every((p) => c.slug.includes(p) || slugify(c.nome).includes(p)),
+  );
+  const recentes = (a: ProdutoCard, b: ProdutoCard) => b.criadoEm.localeCompare(a.criadoEm);
+  const preco = (c: ProdutoCard) => precoVigente(c, agora).centavos;
+  const posicao = (c: ProdutoCard) => c.ordemDestaque ?? Number.MAX_SAFE_INTEGER;
+  const ordens = {
+    novidades: recentes,
+    menor: (a: ProdutoCard, b: ProdutoCard) => preco(a) - preco(b) || recentes(a, b),
+    maior: (a: ProdutoCard, b: ProdutoCard) => preco(b) - preco(a) || recentes(a, b),
+    vendidos: (a: ProdutoCard, b: ProdutoCard) =>
+      Number(b.destaque) - Number(a.destaque) || posicao(a) - posicao(b) || recentes(a, b),
+  };
+  return escolhidos.sort(ordens[filtro.ordem ?? "novidades"]);
+}
+
+export async function consultarProduto(db: Db, slug: string) {
+  const [produto] = await db
+    .select({
+      ...camposCartao,
+      categoriaNome: categorias.nome,
+      descricao: produtos.descricao,
+      materialBanho: produtos.materialBanho,
+      medidas: produtos.medidas,
+      garantia: produtos.garantia,
+      seoTitulo: produtos.seoTitulo,
+      seoDescricao: produtos.seoDescricao,
+    })
+    .from(produtos)
+    .innerJoin(categorias, eq(produtos.categoriaId, categorias.id))
+    .where(and(eq(produtos.slug, slug), eq(produtos.ativo, true)));
+  if (!produto) return null;
+  const [opcoes, imagens] = await Promise.all([
+    db
+      .select({ id: variacoes.id, nome: variacoes.nome, sku: variacoes.sku, estoque: variacoes.estoque })
+      .from(variacoes)
+      .where(eq(variacoes.produtoId, produto.id))
+      .orderBy(asc(variacoes.ordem)),
+    db.select(camposFoto).from(fotos).where(eq(fotos.produtoId, produto.id)).orderBy(asc(fotos.ordem)),
+  ]);
+  const { categoriaNome, categoriaSlug, ...resto } = produto;
+  const estoque = opcoes.reduce((soma, v) => soma + v.estoque, 0);
+  return {
+    ...resto,
+    categoria: { slug: categoriaSlug, nome: categoriaNome },
+    estoque,
+    esgotado: estoque === 0,
+    variacoes: opcoes,
+    fotos: imagens.map(({ chave, alt, largura, altura }) => ({ chave, alt, largura, altura })),
+  };
+}
+export type ProdutoCompleto = NonNullable<Awaited<ReturnType<typeof consultarProduto>>>;
+
+// O painel renova a etiqueta "catalogo" a cada alteração; a hora cobre mudanças feitas direto no banco.
+const cache = { tags: ["catalogo"], revalidate: 3600 };
+
+export const obterConfigPublica = unstable_cache(async () => consultarConfig(await getDbAsync()), ["config-publica"], cache);
+export const listarCategorias = unstable_cache(async () => consultarCategorias(await getDbAsync()), ["categorias"], cache);
+const todosCartoes = unstable_cache(async () => consultarCartoes(await getDbAsync()), ["cartoes"], cache);
+
+/** Filtra em memória o catálogo em cache: a busca do visitante não cria entradas novas no cache. */
+export async function listarProdutos(filtro: FiltroCatalogo = {}) {
+  return selecionar(await todosCartoes(), filtro);
+}
+
+export function obterProduto(slug: string) {
+  return unstable_cache(async () => consultarProduto(await getDbAsync(), slug), ["produto", slug], {
+    ...cache,
+    tags: [...cache.tags, `produto:${slug}`],
+  })();
+}

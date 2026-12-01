@@ -41,12 +41,12 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Criar admin: `npx tsx scripts/criar-admin.ts --local|--remote [--perfil operacao]`.
 
 ## Andamento (30/11/2026, ramo `fase-1`, enviado ao GitHub)
-- **Feito:** Tarefas 1 a 8.
+- **Feito:** Tarefas 1 a 9.
 - **No ar:** https://lumeliz.lumelizsemijoias.workers.dev (página "em construção", `noindex`). D1 e R2 (`lumeliz-fotos`, `lumeliz-cache`) criados na conta da Lumeliz. Plano grátis por enquanto.
 - **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Próximo:** Tarefa 9 (moldura da loja e transições).
+- **Próximo:** Tarefa 10 (início, categoria, busca e produto).
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
@@ -75,6 +75,14 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - Painel com controles nativos e componentes próprios, sem shadcn/ui (menos JavaScript).
   - Ainda não há tela para criar categorias nem para editar as taxas da margem.
 - **CPU das fotos no plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 4 testes passaram, nenhuma requisição cortada, e o Images gerou AVIF no plano grátis. `/img` já guardada: 10–18 ms; primeira redução: 18–41 ms; envio: 19–29 ms; partidas a frio: 120–360 ms. No `workers.dev` cada visita a uma foto passa pelo Worker. Na Tarefa 12, com domínio próprio, pôr o cache da Cloudflare na frente de `/img` (ou servir `/img` antes do Next) para poupar CPU.
+- **Moldura da loja (Tarefa 9):**
+  - Sem a biblioteca Motion: painéis (`<dialog>`, `componentes/loja/painel.tsx`), cascata e transições são CSS no `globals.css` (menos JavaScript).
+  - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. **Na Tarefa 10, medir a CPU e avaliar cache da página inteira.** Não usar `force-dynamic` (desliga o `unstable_cache`).
+  - Leituras da loja em `servidor/catalogo.ts`: nunca selecionam o custo; o preço vigente é calculado fora do cache; a busca filtra em memória.
+  - Cabeçalho usa o logo sem "SEMIJOIAS" (`public/marca/logo.webp`): no tamanho do cabeçalho o texto pequeno ficava ilegível.
+  - **Pendente para a Tarefa 10:** os links `/c/<slug>` e a busca `/busca` ainda dão 404; conferir a troca de página (View Transitions) e usar `FotoCompartilhada` no card e na página da peça; o Início é provisório.
+  - **Tarefa 11:** contador no ícone da sacola e conteúdo do painel (hoje só "Sua sacola está vazia").
+  - e2e da moldura roda no `npm run e2e` (servidor de desenvolvimento) e precisa das migrações aplicadas no D1 local.
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
