@@ -46,7 +46,8 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - **Atenção:** o endereço ainda é aberto. O Cloudflare Access (Tarefa 12) precisa estar ligado antes de o painel ir ao ar.
 - Deploy sem terminal interativo: `CI=1 npm run deploy`.
 - **Login fechado em produção:** `TURNSTILE_SITE_KEY` está vazia no `wrangler.jsonc`, então o login recusa tudo até a Tarefa 12 (widget real + `wrangler secret put TURNSTILE_SECRET`). Local usa as chaves de teste da Cloudflare em `.dev.vars`.
-- **Próximo:** Tarefa 12 (publicação trancada e verificação final).
+- **Tarefa 12, em parte:** `docs/operacao.md` e `README.md` prontos. Falta o que depende do dono (decisão do plano, Access, Turnstile, usuários) e a verificação final (Lighthouse não rodado). **Nada das Tarefas 6 a 11 foi publicado em produção.**
+- **⚠️ BLOQUEIO antes de publicar:** o plano grátis não dá conta da loja (ver medição abaixo). Decisão do dono pendente.
 
 ### Decisões tomadas durante a construção
 - Sem `cacheComponents` do Next 16: o cache usa tags (`revalidateTag`) via OpenNext.
@@ -77,7 +78,7 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - **CPU das fotos no plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 4 testes passaram, nenhuma requisição cortada, e o Images gerou AVIF no plano grátis. `/img` já guardada: 10–18 ms; primeira redução: 18–41 ms; envio: 19–29 ms; partidas a frio: 120–360 ms. No `workers.dev` cada visita a uma foto passa pelo Worker. Na Tarefa 12, com domínio próprio, pôr o cache da Cloudflare na frente de `/img` (ou servir `/img` antes do Next) para poupar CPU.
 - **Moldura da loja (Tarefa 9):**
   - Sem a biblioteca Motion: painéis (`<dialog>`, `componentes/loja/painel.tsx`), cascata e transições são CSS no `globals.css` (menos JavaScript).
-  - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. **CPU da loja ainda não medida na Cloudflare:** medir numa cópia temporária antes da Tarefa 12 e avaliar cache da página inteira. Não usar `force-dynamic` (desliga o `unstable_cache`).
+  - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. CPU medida em 01/12: ver abaixo. Não usar `force-dynamic` (desliga o `unstable_cache`).
   - Leituras da loja em `servidor/catalogo.ts`: nunca selecionam o custo; o preço vigente é calculado fora do cache; a busca filtra em memória.
   - Cabeçalho usa o logo sem "SEMIJOIAS" (`public/marca/logo.webp`): no tamanho do cabeçalho o texto pequeno ficava ilegível.
   - e2e da moldura roda no `npm run e2e` (servidor de desenvolvimento) e precisa das migrações aplicadas no D1 local.
@@ -97,6 +98,13 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - Com uma opção só, o "+" do card adiciona direto.
   - "Finalizar compra" e "Comprar agora" desligados até a fase 2.
 - Testes no servidor local: `TaskStop`/Ctrl+C no `npm run preview` pode deixar `wrangler` e `workerd` rodando no Windows (porta 8787 presa e máquina lenta); conferir antes de uma nova rodada.
+- **CPU da loja no plano grátis (medido em 01/12 numa cópia temporária com 72 peças de teste, já apagada):**
+  - 20 pedidos por rota, 1 a cada 0,25s: mediana 25–36 ms nas páginas; a Cloudflare passou a cortar (`exceededCpu`, HTTP 503), com a página da peça falhando 20 de 20. A API da sacola deu 500 (`components.ComponentMod.handler is not a function`) até o Worker reiniciar; provável efeito do corte, não confirmado.
+  - 12 pedidos por rota, 1 a cada 4s: 8 de 72 cortados; mediana 37–78 ms, picos de até 657 ms.
+  - Cada visita ainda gera 12 a 22 pré-cargas de links (`next/link`) no Worker, fora as fotos.
+  - Opções: (a) Workers Paid, US$ 5/mês (recomendado); (b) cache de página inteira (ISR, sem `connection()`, cuidando para o build não gravar dados locais) + menos pré-carga, sem garantia de caber nos 10 ms (partida a frio de 120–380 ms). Em qualquer caso, vale reduzir a pré-carga.
+  - Procedimento: D1 e Worker `lumeliz-teste-temp`, config temporária, `wrangler tail --format json`. Sobraram objetos de cache em `lumeliz-cache` com o prefixo `teste-temp`.
+- `npm audit`: 4 alertas moderados só na ferramenta de desenvolvimento `drizzle-kit` (esbuild antigo); nada em produção. Não usar `audit fix --force` (rebaixa a ferramenta).
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.
