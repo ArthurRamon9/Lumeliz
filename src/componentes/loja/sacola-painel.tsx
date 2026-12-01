@@ -1,7 +1,7 @@
 "use client";
 
 import { Minus, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
+import { LinkIntencao } from "./link-intencao";
 import { useEffect, useState } from "react";
 import { Botao } from "@/componentes/ui/botao";
 import { urlFoto } from "@/dominio/foto";
@@ -66,9 +66,9 @@ function Conteudo({ config }: { config: ConfigPublica }) {
     return (
       <div className="grid justify-items-start gap-2">
         <p className="text-marrom">Sua sacola está vazia.</p>
-        <Link href="/#queridinhas" className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <LinkIntencao href="/#queridinhas" className="inline-flex min-h-11 items-center underline underline-offset-4">
           Ver as Queridinhas
-        </Link>
+        </LinkIntencao>
       </div>
     );
 
@@ -162,9 +162,9 @@ function Linha({ linha: l, alterar, remover, fechar }: PropsLinha) {
       )}
       <div className="grid content-start gap-1">
         {l.slug ? (
-          <Link href={`/p/${l.slug}`} onClick={fechar} className="text-sm underline-offset-4 hover:underline">
+          <LinkIntencao href={`/p/${l.slug}`} onClick={fechar} className="text-sm underline-offset-4 hover:underline">
             {nome}
-          </Link>
+          </LinkIntencao>
         ) : (
           <p className="text-sm">{nome}</p>
         )}

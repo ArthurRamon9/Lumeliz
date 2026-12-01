@@ -50,7 +50,9 @@ test("peça inativa e categoria inexistente dão 404", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "Não encontramos esta página" })).toBeVisible();
   expect((await page.goto("/c/nao-existe"))!.status()).toBe(404);
   await abrir(page, "/busca");
+  await expect(page).toHaveURL(/\/pecas$/);
   await expect(page.getByRole("link", { name: VITRINE.inativa.nome })).toHaveCount(0);
+  expect((await page.goto("/c/brincos/nao-existe"))!.status()).toBe(404);
 });
 
 test("a busca encontra pelo nome e avisa quando não há resultado", async ({ page }) => {
@@ -68,12 +70,19 @@ test("a busca encontra pelo nome e avisa quando não há resultado", async ({ pa
   expect(await page.getByRole("article").count()).toBeGreaterThan(0);
 });
 
-test("ordena por preço e mantém a categoria", async ({ page }) => {
+test("ordena por preço e mantém a categoria (a ordem vai no caminho)", async ({ page }) => {
   await abrir(page, "/c/brincos");
   await page.getByLabel("Ordenar").selectOption("maior");
-  await expect(page).toHaveURL(/\/c\/brincos\?ordem=maior/);
+  await expect(page).toHaveURL(/\/c\/brincos\/maior$/);
   const nomes = await page.getByRole("article").getByRole("link").allInnerTexts();
   expect(nomes.indexOf(VITRINE.esgotado.nome)).toBeLessThan(nomes.indexOf(VITRINE.promo.nome));
+  // Trocar de categoria mantém a ordem.
+  await expect(page.getByRole("link", { name: "Todas" })).toHaveAttribute("href", "/pecas/maior");
+});
+
+test("link antigo com ?ordem= vai para o caminho novo", async ({ page }) => {
+  await abrir(page, "/c/brincos?ordem=menor");
+  await expect(page).toHaveURL(/\/c\/brincos\/menor/);
 });
 
 test("a página da peça tem preço, variações, quantidade, WhatsApp e dados estruturados", async ({ page }) => {
@@ -143,7 +152,7 @@ test("a foto do card voa até a foto principal da peça", async ({ page }) => {
 for (const largura of [375, 768, 1280]) {
   test(`início, lista e peça sem rolagem horizontal em ${largura}px`, async ({ page }) => {
     await page.setViewportSize({ width: largura, height: 800 });
-    for (const caminho of ["/", "/c/brincos", "/busca?q=xyz", `/p/${VITRINE.promo.slug}`]) {
+    for (const caminho of ["/", "/c/brincos", "/pecas", "/busca?q=xyz", `/p/${VITRINE.promo.slug}`]) {
       await abrir(page, caminho);
       const sobra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
       expect(sobra, caminho).toBe(0);

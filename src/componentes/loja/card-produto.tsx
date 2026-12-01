@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LinkIntencao } from "./link-intencao";
 import { Foto } from "@/componentes/foto";
 import { FotoCompartilhada } from "@/componentes/movimento/foto-compartilhada";
 import { precoVigente } from "@/dominio/preco";
@@ -53,9 +53,9 @@ export function CardProduto({ produto, config }: { produto: ProdutoCard; config:
       </div>
       <h3 className="font-texto text-sm/5 font-normal">
         {/* O link cobre o card inteiro; o "+" fica por cima. */}
-        <Link href={`/p/${produto.slug}`} className="line-clamp-2 underline-offset-4 group-hover:underline after:absolute after:inset-0">
+        <LinkIntencao href={`/p/${produto.slug}`} className="line-clamp-2 underline-offset-4 group-hover:underline after:absolute after:inset-0">
           {produto.nome}
-        </Link>
+        </LinkIntencao>
       </h3>
       <BlocoPreco produto={produto} config={config} agora={agora} />
     </article>

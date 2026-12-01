@@ -40,7 +40,7 @@ test("cria a peça com margem ao vivo, envia foto e aparece na lista", async () 
   await expect(page.getByRole("region", { name: "Quanto sobra" })).toContainText("R$ 49,12");
   await salvar(page);
 
-  await expect(page).toHaveURL(/\/admin\/produtos\/[0-9a-f-]{36}/);
+  await expect(page).toHaveURL(/\/gestao-ngpxkycb\/produtos\/[0-9a-f-]{36}/);
   endereco = new URL(page.url()).pathname;
   await expect(page.getByRole("status")).toContainText("Agora envie as fotos.");
   await page
@@ -118,7 +118,7 @@ test("pergunta antes de sair com alterações não salvas", async () => {
   await expect(page).toHaveURL(new RegExp(endereco));
   page.once("dialog", (d) => d.accept());
   await page.getByRole("link", { name: "Voltar para Produtos" }).click();
-  await expect(page).toHaveURL(/\/admin\/produtos$/);
+  await expect(page).toHaveURL(/\/gestao-ngpxkycb\/produtos$/);
 });
 
 test("no celular a lista vira cartões", async () => {

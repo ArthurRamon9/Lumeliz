@@ -1,5 +1,5 @@
 import { House, LayoutGrid, Search } from "lucide-react";
-import Link from "next/link";
+import { LinkIntencao } from "./link-intencao";
 import { PAINEL_BUSCA, PAINEL_CATEGORIAS, PAINEL_SACOLA } from "./abrir-painel";
 import { BotaoPainel } from "./botao-painel";
 import { IconeSacola } from "./contador-sacola";
@@ -16,10 +16,10 @@ export function MenuInferior() {
       aria-label="Menu inferior"
       className="menu-inferior fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-linha bg-papel pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
-      <Link href="/" className={item}>
+      <LinkIntencao href="/" className={item}>
         <House aria-hidden strokeWidth={1.5} className="size-5" />
         Início
-      </Link>
+      </LinkIntencao>
       {botoes.map(({ painel, rotulo, Icone }) => (
         <BotaoPainel key={painel} painel={painel} className={item}>
           <Icone aria-hidden strokeWidth={1.5} className="size-5" />

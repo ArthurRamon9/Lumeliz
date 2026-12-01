@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
-import { connection } from "next/server";
+import { LinkIntencao } from "@/componentes/loja/link-intencao";
 import { ViewTransition } from "react";
 import { PAINEL_CATEGORIAS } from "@/componentes/loja/abrir-painel";
 import { BuscaDialogo } from "@/componentes/loja/busca-dialogo";
@@ -17,8 +16,13 @@ import { listarCategorias, obterConfigPublica, obterVitrine, type ConfigPublica 
 
 export const viewport: Viewport = { viewportFit: "cover" };
 
+/**
+ * Páginas da loja ficam prontas em cache (ISR). O painel renova na hora pelas etiquetas
+ * `catalogo` e `produto:<slug>`; os 10 min cobrem promoções que começam ou acabam pela data.
+ */
+export const revalidate = 600;
+
 export async function generateMetadata(): Promise<Metadata> {
-  await connection();
   const { lancado } = await obterVitrine();
   return {
     metadataBase: new URL(URL_SITE),
@@ -39,8 +43,6 @@ function frasesDaFaixa(c: ConfigPublica) {
 }
 
 export default async function LayoutLoja({ children }: LayoutProps<"/">) {
-  // Lê o catálogo a cada visita (do cache), para o build não gravar dados do banco local na página.
-  await connection();
   const [categorias, config] = await Promise.all([listarCategorias(), obterConfigPublica()]);
   return (
     <>
@@ -65,9 +67,9 @@ export default async function LayoutLoja({ children }: LayoutProps<"/">) {
         <ul className="grid">
           {categorias.map((c) => (
             <li key={c.id} className="border-t border-linha">
-              <Link href={`/c/${c.slug}`} className="flex min-h-12 items-center">
+              <LinkIntencao href={`/c/${c.slug}`} className="flex min-h-12 items-center">
                 {c.nome}
-              </Link>
+              </LinkIntencao>
             </li>
           ))}
         </ul>

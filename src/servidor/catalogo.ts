@@ -169,16 +169,51 @@ export type ProdutoCompleto = NonNullable<Awaited<ReturnType<typeof consultarPro
 // O painel renova a etiqueta "catalogo" a cada alteração; a hora cobre mudanças feitas direto no banco.
 const cache = { tags: ["catalogo"], revalidate: 3600 };
 
-export const obterConfigPublica = unstable_cache(async () => consultarConfig(await getDbAsync()), ["config-publica"], cache);
-export const listarCategorias = unstable_cache(async () => consultarCategorias(await getDbAsync()), ["categorias"], cache);
-const todosCartoes = unstable_cache(async () => consultarCartoes(await getDbAsync()), ["cartoes"], cache);
+/**
+ * No `next build` as páginas saem vazias: o banco do build é o local, e o dado dele não pode ir ao ar.
+ * O deploy termina invalidando a etiqueta "catalogo" (scripts/invalidar-catalogo.ts),
+ * e a primeira visita monta a página com o banco de verdade.
+ */
+const db = async () => (process.env.NEXT_PHASE === "phase-production-build" ? null : getDbAsync());
+
+export const obterConfigPublica = unstable_cache(
+  async () => {
+    const d = await db();
+    return d ? consultarConfig(d) : configEsquema.parse({});
+  },
+  ["config-publica"],
+  cache,
+);
+export const listarCategorias = unstable_cache(
+  async (): Promise<Categoria[]> => {
+    const d = await db();
+    return d ? consultarCategorias(d) : [];
+  },
+  ["categorias"],
+  cache,
+);
+const todosCartoes = unstable_cache(
+  async (): Promise<ProdutoCard[]> => {
+    const d = await db();
+    return d ? consultarCartoes(d) : [];
+  },
+  ["cartoes"],
+  cache,
+);
 
 /** Filtra em memória o catálogo em cache: a busca do visitante não cria entradas novas no cache. */
 export async function listarProdutos(filtro: FiltroCatalogo = {}) {
   return selecionar(await todosCartoes(), filtro);
 }
 
-export const obterVitrine = unstable_cache(async () => consultarVitrine(await getDbAsync()), ["vitrine"], cache);
+export const obterVitrine = unstable_cache(
+  async () => {
+    const d = await db();
+    return d ? consultarVitrine(d) : { ...vitrineEsquema.parse({}), lancado: false };
+  },
+  ["vitrine"],
+  cache,
+);
 
 export async function obterProduto(slug: string) {
   // Endereço inventado não cria entrada no cache.

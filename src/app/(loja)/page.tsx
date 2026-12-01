@@ -1,6 +1,6 @@
 import { CreditCard, QrCode, RotateCcw, Truck } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LinkIntencao } from "@/componentes/loja/link-intencao";
 import { Foto } from "@/componentes/foto";
 import { DadosEstruturados } from "@/componentes/loja/dados-estruturados";
 import { SemFoto } from "@/componentes/loja/estrela";
@@ -59,9 +59,9 @@ export default async function Inicio() {
           <p className={sobretitulo}>{vitrine.heroOlho}</p>
           <h1 className="text-[44px]/[48px] lg:text-[64px]/[68px]">{vitrine.heroTitulo}</h1>
           <p className="max-w-md text-marrom">{vitrine.heroTexto}</p>
-          <Link href="/busca" className={`${cta} bg-cafe text-branco hover:bg-cafe-2 max-md:w-full`}>
+          <LinkIntencao href="/pecas" className={`${cta} bg-cafe text-branco hover:bg-cafe-2 max-md:w-full`}>
             Ver a coleção
-          </Link>
+          </LinkIntencao>
         </div>
         <div className="grid bg-creme lg:order-2">
           {fotoTopo ? (
@@ -100,7 +100,7 @@ export default async function Inicio() {
             return (
               <li key={c.id} className="min-w-0">
                 <Revelar ordem={i}>
-                  <Link href={`/c/${c.slug}`} className="group grid gap-2">
+                  <LinkIntencao href={`/c/${c.slug}`} className="group grid gap-2">
                     {foto ? (
                       <Foto {...foto} alt="" tamanhos="(min-width: 768px) 25vw, 50vw" classeImagem="aspect-[4/5] object-cover" />
                     ) : (
@@ -109,7 +109,7 @@ export default async function Inicio() {
                     <span className="flex min-h-11 items-center justify-center font-titulo text-[22px] underline-offset-8 group-hover:underline">
                       {c.nome}
                     </span>
-                  </Link>
+                  </LinkIntencao>
                 </Revelar>
               </li>
             );
@@ -124,9 +124,9 @@ export default async function Inicio() {
               <p className={sobretitulo}>{destaques.length ? "As mais amadas" : "Acabaram de chegar"}</p>
               <h2 id="queridinhas">{destaques.length ? "Queridinhas da Lumeliz" : "Novidades"}</h2>
             </div>
-            <Link href="/busca" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            <LinkIntencao href="/pecas" className="inline-flex min-h-11 items-center underline underline-offset-4">
               Ver todas as peças
-            </Link>
+            </LinkIntencao>
           </div>
           <GradeProdutos produtos={escolhidas} config={config} />
         </section>
@@ -142,9 +142,9 @@ export default async function Inicio() {
           <p className={sobretitulo}>{vitrine.editorialOlho}</p>
           <h2 id="editorial">{vitrine.editorialTitulo}</h2>
           <p className="max-w-md text-marrom">{vitrine.editorialTexto}</p>
-          <Link href="/c/colares" className={`${cta} border border-cafe hover:bg-creme`}>
+          <LinkIntencao href="/c/colares" className={`${cta} border border-cafe hover:bg-creme`}>
             Ver colares
-          </Link>
+          </LinkIntencao>
         </div>
       </section>
 

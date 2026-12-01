@@ -9,6 +9,7 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Visual (tokens, movimento, componentes): `DESIGN.md`.
 - Pesquisa de referências: `docs/pesquisa-referencias.md`.
 - Plano atual: `docs/superpowers/plans/2026-11-27-fase-1-base-vitrine-produtos.md`.
+- Próximos passos priorizados (velocidade, painel de vendas, compra rápida): `PLANO.md`, com base em `docs/pesquisa-painel-e-velocidade.md` (01/12).
 
 ## Decisões fixas
 - **Stack:** Next.js + TypeScript + Tailwind + shadcn/ui (painel) + Lucide + Motion, em **Cloudflare Workers via OpenNext**.
@@ -36,6 +37,7 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 
 ## Comandos
 - `npm run dev` · `npm run preview` (build OpenNext + Worker local) · `npm run deploy`
+  - `preview` e `deploy` terminam com `scripts/invalidar-catalogo.ts` (renova a etiqueta `catalogo` do build novo). Deploy feito à mão por partes precisa rodar esse script no fim, senão a loja fica com as páginas vazias do build por até 10 min.
 - `npm test` · `npm run e2e` · `npm run typecheck` · `npm run lint` · `npm run cf-typegen`
 - `npm run e2e:worker`: login, fotos e produtos contra o Worker local (rodar um arquivo por vez, ex.: `npm run e2e:worker -- produtos`, por causa do limite de login por IP) (`npm run preview`). Contra uma cópia publicada: `E2E_URL`, `E2E_BANCO` e `E2E_CONFIG`.
 - Criar admin: `npx tsx scripts/criar-admin.ts --local|--remote [--perfil operacao]`.
@@ -58,7 +60,7 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - Sessão: 12h parada ou 30 dias no total.
 - **Painel em `/gestao-ngpxkycb` (01/12, pedido do dono):** `/admin` dá 404. A pasta `src/app/gestao-ngpxkycb` é o endereço; o `proxy.ts` usa o mesmo prefixo. O endereço não vai no `robots.txt` (público); o painel manda `X-Robots-Tag: noindex`. Esconder o endereço só afasta robôs: a proteção real é senha, 2FA, Turnstile e limite de tentativas.
 - Página de tokens em `/dev/tokens` (pasta com `_` é privada no Next). e2e local usa o Edge.
-- `src/proxy.ts` (middleware do Next 16): o OpenNext aceita, em modo experimental, desde a 1.20.3.
+- `src/proxy.ts` (middleware do Next 16): o OpenNext aceita, em modo experimental, desde a 1.20.3. Desde 01/12 só roda no painel; os cabeçalhos da loja e das APIs vêm do `headers()` do `next.config.ts`.
 - CSP com nonce só no painel. Nonce obriga a renderizar a página a cada visita (mais CPU e sem cache), então a loja usa CSP sem nonce, com `'unsafe-inline'` nos scripts. Rever na Tarefa 10 (SRI do Next).
 - TOTP não aceita reuso: `totp_ultimo_passo` guarda o último passo aceito.
 - Login: e-mail inexistente gasta o mesmo PBKDF2 (hash fictício) e tem limite próprio, para o bloqueio não revelar se a conta existe.
@@ -71,7 +73,7 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - "Tirar foto" (câmera) só aparece em tela de toque; "Escolher fotos" deixa escolher da galeria.
 - **Produtos no painel (Tarefa 8):**
   - Cache: as ações chamam `updateTag('catalogo')` e `updateTag('produto:<slug>')` (no Next 16, em ação de servidor, no lugar de `revalidateTag`). A loja (Tarefa 10) precisa marcar as consultas com essas tags.
-  - **Pendente para a Tarefa 10:** conferir no e2e que `/p/anel-coracao` mostra o preço novo logo após salvar.
+  - O e2e `produtos` confere que `/p/anel-coracao` mostra o preço novo logo após salvar, já com a página em cache (passou em 01/12).
   - O slug não muda ao renomear a peça (o link não quebra). Fotos só depois do primeiro salvamento.
   - Conflito entre duas pessoas: `atualizadoEm` muda ao salvar, ligar/desligar, destacar e em ações em lote; mexer em foto não conta. Na fase 2, a baixa de estoque por pedido também precisa mudar esse campo.
   - Painel com controles nativos e componentes próprios, sem shadcn/ui (menos JavaScript).
@@ -79,18 +81,26 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - **CPU das fotos no plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 4 testes passaram, nenhuma requisição cortada, e o Images gerou AVIF no plano grátis. `/img` já guardada: 10–18 ms; primeira redução: 18–41 ms; envio: 19–29 ms; partidas a frio: 120–360 ms. No `workers.dev` cada visita a uma foto passa pelo Worker. Na Tarefa 12, com domínio próprio, pôr o cache da Cloudflare na frente de `/img` (ou servir `/img` antes do Next) para poupar CPU.
 - **Moldura da loja (Tarefa 9):**
   - Sem a biblioteca Motion: painéis (`<dialog>`, `componentes/loja/painel.tsx`), cascata e transições são CSS no `globals.css` (menos JavaScript).
-  - O layout `(loja)` usa `await connection()`: renderiza a cada visita, com os dados vindos do cache (`unstable_cache`, etiqueta `catalogo`). Assim o build não grava dados do banco local na página. CPU medida em 01/12: ver abaixo. Não usar `force-dynamic` (desliga o `unstable_cache`).
+  - **Cache de página inteira (01/12, substitui o `connection()`):** a loja é ISR com `revalidate = 600` no layout `(loja)`.
+    - O painel renova na hora pelas etiquetas `catalogo` e `produto:<slug>`. Promoções por data podem atrasar até 10 min; o servidor recalcula o preço na sacola e no checkout.
+    - `open-next.config.ts`: `withRegionalCache(r2, long-lived)`, `memoryQueue` (usa `WORKER_SELF_REFERENCE`) e `enableCacheInterception` (a página em cache sai sem carregar o Next; cabeçalho `x-opennext-cache: HIT`).
+    - No build, `servidor/catalogo.ts` devolve catálogo vazio (`NEXT_PHASE`), para o banco local não ir ao ar. O deploy invalida a etiqueta depois.
+    - Não usar `connection()`, `searchParams`, `cookies()` ou `headers()` nas páginas da loja: isso volta a montar a página a cada visita. Só `/busca?q=` é dinâmica.
+    - Na fase 2, a baixa de estoque por pedido precisa chamar `revalidateTag` de `catalogo` e `produto:<slug>` (o selo "Últimas"/"Esgotado" sai do cache).
+    - `workers.dev` não tem Cache API: lá o cache regional não age e cada visita lê o R2 + D1 de etiquetas. Com domínio próprio, fica mais rápido.
   - Leituras da loja em `servidor/catalogo.ts`: nunca selecionam o custo; o preço vigente é calculado fora do cache; a busca filtra em memória.
   - Cabeçalho usa o logo sem "SEMIJOIAS" (`public/marca/logo.webp`): no tamanho do cabeçalho o texto pequeno ficava ilegível.
   - e2e da moldura roda no `npm run e2e` (servidor de desenvolvimento) e precisa das migrações aplicadas no D1 local.
 - **Páginas da loja (Tarefa 10):**
-  - `/` , `/c/<slug>`, `/busca` (sem termo = todas as peças) e `/p/<slug>`; `sitemap.ts` e `robots.ts`.
+  - `/`, `/c/<slug>[/<ordem>]`, `/pecas[/<ordem>]` (todas as peças), `/busca?q=` e `/p/<slug>`; `sitemap.ts` e `robots.ts`.
+  - A ordem vai no caminho (`/c/brincos/menor`; novidades sem segmento) para cada ordem ser uma página em cache. `?ordem=` antigo redireciona (`next.config.ts`). `/busca` sem termo vai para `/pecas`.
+  - Links da loja usam `LinkIntencao` (`componentes/loja/link-intencao.tsx`): pré-carga só com ponteiro, toque ou foco.
   - Lançar: config `lancado` = `true` libera robots e a indexação.
   - Textos do início na config `vitrine` (migração `0003`), sem banho 18k, garantia ou "hipoalergênica" até o fornecedor confirmar.
   - Fotos do início saem das próprias peças (destaque no topo, um colar no editorial); sem foto, aparece a estrela da marca.
   - Fora por falta de material ou de fase: "Lumeliz em uso" (faltam fotos/vídeos próprios), newsletter (precisa de e-mail, cupom e política de privacidade), frete por CEP (fase 2).
   - `URL_SITE` fica em `src/dominio/site.ts`: trocar quando o domínio entrar.
-  - `obterProduto` só cria cache para slug que existe. CSP da loja segue com `'unsafe-inline'`; como a loja renderiza a cada visita, dá para usar nonce se o cache de página inteira for descartado.
+  - `obterProduto` só cria cache para slug que existe. CSP da loja segue com `'unsafe-inline'` (páginas em cache não podem ter nonce).
   - Migração `0003` ainda não aplicada no D1 remoto (`npm run db:migrar:remoto` na Tarefa 12; sem ela valem os mesmos textos padrão).
   - e2e `tests/e2e/vitrine.spec.ts` semeia 3 peças no D1/R2 local e usa `cache-control: no-cache` para pular o cache em desenvolvimento.
 - **Sacola (Tarefa 11):**
@@ -106,6 +116,18 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
   - Opções: (a) Workers Paid, US$ 5/mês (recomendado); (b) cache de página inteira (ISR, sem `connection()`, cuidando para o build não gravar dados locais) + menos pré-carga, sem garantia de caber nos 10 ms (partida a frio de 120–380 ms). Em qualquer caso, vale reduzir a pré-carga.
   - Procedimento: D1 e Worker `lumeliz-teste-temp`, config temporária, `wrangler tail --format json`. Sobraram objetos de cache em `lumeliz-cache` com o prefixo `teste-temp`.
 - `npm audit`: 4 alertas moderados só na ferramenta de desenvolvimento `drizzle-kit` (esbuild antigo); nada em produção. Não usar `audit fix --force` (rebaixa a ferramenta).
+
+- **Pesquisa de velocidade (01/12), detalhes em `docs/pesquisa-painel-e-velocidade.md`:**
+  - Lighthouse no celular, sem peças: Lumeliz com desempenho de 82 a 98; Evox 57, Francisca 34, Rommanel 30, Mejuri 28.
+  - O que pesa é a resposta do servidor, de 0,5 a 1,6 s em toda página, por causa do `connection()` e da falta de cache de página. JS: 154 KB.
+  - Correção feita em 01/12 (P0 do `PLANO.md`): ver "Cache de página inteira" acima.
+  - **Depois do cache de página inteira (medido em 01/12 numa cópia temporária com 72 peças, já apagada):**
+    - 224 pedidos (12 por rota a cada 4 s + 20 por rota a cada 0,25 s): **nenhum cortado** (antes: 8 de 72 e 20 de 20).
+    - CPU mediana: peça 8 ms, categoria 9–10 ms, início 12 ms, `/pecas` (72 cards) 20 ms; picos de 270–420 ms na partida a frio. `/busca?q=` continua montada a cada pedido: mediana 86 ms.
+    - Lighthouse celular: 99–100 de desempenho, resposta do servidor 190–210 ms (antes 760–830 ms), acessibilidade 100.
+    - Ainda passa de 10 ms em metade dos pedidos: o Workers Paid continua recomendado no lançamento.
+  - `ouro-texto` escurecido para #83602E (4,63:1 sobre `creme-2`).
+- **Eventos próprios (proposta de 01/12, ainda não feita):** só contadores por dia no D1 (`metricas_dia`, `buscas_dia`, `visitas_dia`), um `sendBeacon` por visita, sem IP e sem eventos brutos. Isso substitui a ideia de guardar eventos brutos por 90 dias. Plano B: Workers Analytics Engine.
 
 ### Catálogo
 - Pedido 9763 do fornecedor: 73 peças em `catalogo-9763/` (fora do git, tem custos). Sem anéis.

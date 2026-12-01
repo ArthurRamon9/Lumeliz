@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { LinkIntencao } from "./link-intencao";
 import type { Categoria, ConfigPublica } from "@/servidor/catalogo";
 import { linkWhatsapp } from "./whatsapp";
 
@@ -18,9 +18,9 @@ export function Rodape({ categorias, config }: { categorias: Categoria[]; config
         <nav aria-label="Rodapé" className="grid content-start justify-items-start">
           <p className={titulo}>Categorias</p>
           {categorias.map((c) => (
-            <Link key={c.id} href={`/c/${c.slug}`} className={link}>
+            <LinkIntencao key={c.id} href={`/c/${c.slug}`} className={link}>
               {c.nome}
-            </Link>
+            </LinkIntencao>
           ))}
         </nav>
         <div className="grid content-start justify-items-start">

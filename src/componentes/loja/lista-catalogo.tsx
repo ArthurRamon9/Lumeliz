@@ -1,6 +1,6 @@
-import Link from "next/link";
+import { LinkIntencao } from "./link-intencao";
 import { z } from "zod";
-import { ORDENS, type Ordem } from "@/dominio/ordens";
+import { caminhoComOrdem, ORDENS, type Ordem } from "@/dominio/ordens";
 import { listarCategorias, listarProdutos, obterConfigPublica } from "@/servidor/catalogo";
 import { GradeProdutos } from "./grade-produtos";
 import { Ordenar } from "./ordenar";
@@ -15,7 +15,7 @@ export const lerParametros = (p: Record<string, string | string[] | undefined>) 
 
 type Props = { categoria?: { slug: string; nome: string }; busca?: string; ordem: Ordem };
 
-/** Corpo das páginas de categoria e de busca (que, sem termo, mostra todas as peças). */
+/** Corpo das páginas de categoria, de todas as peças e de busca. */
 export async function ListaCatalogo({ categoria, busca, ordem }: Props) {
   const [categorias, config, produtos] = await Promise.all([
     listarCategorias(),
@@ -23,11 +23,11 @@ export async function ListaCatalogo({ categoria, busca, ordem }: Props) {
     listarProdutos({ categoriaSlug: categoria?.slug, busca, ordem }),
   ]);
   const novidades = produtos.length ? [] : (await listarProdutos({ ordem: "novidades" })).slice(0, 4);
-  const caminho = categoria ? `/c/${categoria.slug}` : "/busca";
-  const sufixo = ordem === "novidades" ? "" : `?ordem=${ordem}`;
+  const caminho = busca ? "/busca" : categoria ? `/c/${categoria.slug}` : "/pecas";
+  // Trocar de categoria mantém a ordem escolhida.
   const chips = [
-    { href: "/busca", nome: "Todas", atual: !categoria && !busca },
-    ...categorias.map((c) => ({ href: `/c/${c.slug}`, nome: c.nome, atual: c.slug === categoria?.slug })),
+    { href: caminhoComOrdem("/pecas", ordem), nome: "Todas", atual: !categoria && !busca },
+    ...categorias.map((c) => ({ href: caminhoComOrdem(`/c/${c.slug}`, ordem), nome: c.nome, atual: c.slug === categoria?.slug })),
   ];
 
   return (
@@ -41,29 +41,35 @@ export async function ListaCatalogo({ categoria, busca, ordem }: Props) {
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-4">
         <nav aria-label="Filtrar por categoria" className="flex flex-wrap gap-2">
           {chips.map((c) => (
-            <Link
+            <LinkIntencao
               key={c.href}
-              href={c.href + sufixo}
+              href={c.href}
               aria-current={c.atual ? "page" : undefined}
               className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-peca border border-linha px-4 text-sm transition-colors duration-(--dur-toque) hover:bg-creme aria-[current=page]:border-cafe aria-[current=page]:bg-creme-2"
             >
               {c.nome}
-            </Link>
+            </LinkIntencao>
           ))}
         </nav>
         {produtos.length > 1 && <Ordenar caminho={caminho} busca={busca} ordem={ordem} />}
       </div>
       {produtos.length > 0 ? (
-        <GradeProdutos produtos={produtos} config={config} />
+        <section aria-labelledby="pecas-da-lista">
+          {/* Os cards usam h3: o h2 escondido mantém a ordem dos títulos para leitores de tela. */}
+          <h2 id="pecas-da-lista" className="sr-only">
+            Peças
+          </h2>
+          <GradeProdutos produtos={produtos} config={config} />
+        </section>
       ) : (
         <div className="grid gap-8">
           <div className="grid justify-items-start gap-2 border-y border-linha py-8">
             <p className="font-titulo text-[26px]/[32px]">
               {busca ? `Não encontramos “${busca}”.` : "Nenhuma peça aqui por enquanto."}
             </p>
-            <Link href="/busca?ordem=novidades" className="inline-flex min-h-11 items-center underline underline-offset-4">
+            <LinkIntencao href="/pecas" className="inline-flex min-h-11 items-center underline underline-offset-4">
               Veja as novidades
-            </Link>
+            </LinkIntencao>
           </div>
           {novidades.length > 0 && (
             <section aria-labelledby="novidades" className="grid gap-4">

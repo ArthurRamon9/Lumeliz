@@ -16,7 +16,7 @@ A estrutura de conversão é brasileira: preço no Pix e parcelado sempre visív
 | `cafe-2` | #4D3A2E | Hover do botão primário |
 | `marrom` | #6A5131 | Texto secundário, preço riscado |
 | `ouro` | #B08850 | Só decoração: estrela da marca, linhas finas, ícones grandes. **Nunca texto pequeno** (contraste baixo) |
-| `ouro-texto` | #86622F | Texto dourado pequeno: sobretítulos, links de destaque |
+| `ouro-texto` | #83602E | Texto dourado pequeno: sobretítulos, links de destaque (≥ 4,5:1 até sobre `creme-2`) |
 | `pix` | #3F6B4A | Linha "no Pix" e mensagens de sucesso |
 | `alerta` | #8A5A0B | "Últimas unidades", avisos |
 | `erro` | #A23B2E | Erros de formulário, pagamento recusado |

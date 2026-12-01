@@ -5,8 +5,8 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare preview",
-    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy",
+    "preview": "opennextjs-cloudflare build && opennextjs-cloudflare populateCache local && tsx scripts/invalidar-catalogo.ts --local && wrangler dev",
+    "deploy": "opennextjs-cloudflare build && opennextjs-cloudflare deploy && tsx scripts/invalidar-catalogo.ts --remote",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",

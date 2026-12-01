@@ -9,7 +9,7 @@ test.describe.configure({ mode: "serial" });
 
 test("sem sessão, o painel manda para o login", async ({ page }) => {
   await page.goto("/gestao-ngpxkycb/produtos");
-  await expect(page).toHaveURL(/\/admin\/login$/);
+  await expect(page).toHaveURL(/\/gestao-ngpxkycb\/login$/);
   await expect(page.getByRole("heading", { name: "Painel da loja" })).toBeVisible();
 });
 

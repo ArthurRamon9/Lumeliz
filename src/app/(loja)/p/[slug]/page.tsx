@@ -1,6 +1,6 @@
 import { ChevronDown, MessageCircle } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import { LinkIntencao } from "@/componentes/loja/link-intencao";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { Foto } from "@/componentes/foto";
@@ -18,6 +18,11 @@ import { URL_SITE } from "@/dominio/site";
 import { listarProdutos, obterConfigPublica, obterProduto } from "@/servidor/catalogo";
 
 type Params = PageProps<"/p/[slug]">["params"];
+
+/** Nenhuma peça é montada no build: cada uma vira página em cache na primeira visita. */
+export function generateStaticParams() {
+  return [];
+}
 
 const peca = async (params: Params) => (await obterProduto((await params).slug)) ?? notFound();
 const resumo = (texto: string) => (texto.length > 160 ? `${texto.slice(0, 157).trimEnd()}…` : texto);
@@ -72,13 +77,13 @@ export default async function PaginaProduto({ params }: { params: Params }) {
     <div className="grid gap-16 py-4 lg:py-8">
       <div className="grid gap-4">
         <nav aria-label="Você está em" className="flex flex-wrap items-center gap-x-2 text-sm text-marrom">
-          <Link href="/" className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">
+          <LinkIntencao href="/" className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">
             Início
-          </Link>
+          </LinkIntencao>
           <span aria-hidden>/</span>
-          <Link href={`/c/${p.categoria.slug}`} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">
+          <LinkIntencao href={`/c/${p.categoria.slug}`} className="inline-flex min-h-11 min-w-11 items-center underline-offset-4 hover:underline">
             {p.categoria.nome}
-          </Link>
+          </LinkIntencao>
         </nav>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] lg:gap-12">
           {capa ? (
