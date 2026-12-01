@@ -15,7 +15,7 @@ export default defineConfig({
     ? undefined
     : {
         command: "npm run preview",
-        url: "http://localhost:8787/admin/login",
+        url: "http://localhost:8787/gestao-ngpxkycb/login",
         timeout: 300_000,
         reuseExistingServer: !process.env.CI,
       },

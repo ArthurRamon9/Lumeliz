@@ -56,9 +56,10 @@ Loja de semijoias da mãe do Arthur, em São Leopoldo (RS), empresa ME (Simples 
 - PBKDF2 com 100 mil iterações, o máximo do Workers.
 - **Plano grátis (medido em 30/11 numa cópia temporária, já apagada):** os 6 testes de login passaram e nenhuma requisição foi cortada. CPU: PBKDF2 sozinho 30–40 ms; POST de login 25–52 ms; páginas do painel 7–33 ms; partida a frio 170–280 ms. O grátis promete 10 ms e hoje tolera picos, sem garantia. Se aparecer erro 1102 (CPU excedida), passar para o Workers Paid (US$ 5/mês). Perguntar ao dono antes.
 - Sessão: 12h parada ou 30 dias no total.
+- **Painel em `/gestao-ngpxkycb` (01/12, pedido do dono):** `/admin` dá 404. A pasta `src/app/gestao-ngpxkycb` é o endereço; o `proxy.ts` usa o mesmo prefixo. O endereço não vai no `robots.txt` (público); o painel manda `X-Robots-Tag: noindex`. Esconder o endereço só afasta robôs: a proteção real é senha, 2FA, Turnstile e limite de tentativas.
 - Página de tokens em `/dev/tokens` (pasta com `_` é privada no Next). e2e local usa o Edge.
 - `src/proxy.ts` (middleware do Next 16): o OpenNext aceita, em modo experimental, desde a 1.20.3.
-- CSP com nonce só em `/admin`. Nonce obriga a renderizar a página a cada visita (mais CPU e sem cache), então a loja usa CSP sem nonce, com `'unsafe-inline'` nos scripts. Rever na Tarefa 10 (SRI do Next).
+- CSP com nonce só no painel. Nonce obriga a renderizar a página a cada visita (mais CPU e sem cache), então a loja usa CSP sem nonce, com `'unsafe-inline'` nos scripts. Rever na Tarefa 10 (SRI do Next).
 - TOTP não aceita reuso: `totp_ultimo_passo` guarda o último passo aceito.
 - Login: e-mail inexistente gasta o mesmo PBKDF2 (hash fictício) e tem limite próprio, para o bloqueio não revelar se a conta existe.
 - Códigos de recuperação novos pedem um código atual do autenticador. Trocar a senha derruba todas as sessões e aparelhos confiáveis.

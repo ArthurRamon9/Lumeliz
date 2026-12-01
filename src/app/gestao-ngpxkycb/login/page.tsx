@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: "Entrar · Painel Lumeliz" };
 
 export default async function Login() {
   const sessao = await sessaoAtual();
-  if (sessao?.segundoFatorOk) redirect("/admin");
+  if (sessao?.segundoFatorOk) redirect("/gestao-ngpxkycb");
 
   let titulo = "Painel da loja";
   let conteudo: React.ReactNode;

@@ -8,7 +8,7 @@ export default async function robots(): Promise<MetadataRoute.Robots> {
   await connection();
   if (!(await obterVitrine()).lancado) return { rules: { userAgent: "*", disallow: "/" } };
   return {
-    rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/busca"] },
+    rules: { userAgent: "*", allow: "/", disallow: ["/busca"] },
     sitemap: `${URL_SITE}/sitemap.xml`,
   };
 }

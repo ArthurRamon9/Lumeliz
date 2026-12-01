@@ -9,14 +9,14 @@ export async function entrar(page: Page, email: string, senhaUsada: string) {
   await expect(page.locator('input[name="cf-turnstile-response"]')).not.toHaveValue("", { timeout: 15_000 });
   // Espera a resposta: mensagens iguais em seguida não provam que a tentativa nova foi processada.
   await Promise.all([
-    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/admin/login")),
+    page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/gestao-ngpxkycb/login")),
     page.getByRole("button", { name: "Entrar" }).click(),
   ]);
 }
 
 /** Primeiro acesso completo: senha, ativação do 2FA e códigos de recuperação. Termina no painel. */
 export async function primeiroAcesso(page: Page, email: string, senha: string) {
-  await page.goto("/admin/login");
+  await page.goto("/gestao-ngpxkycb/login");
   await entrar(page, email, senha);
   const [{ totp_segredo }] = sqlNoBanco<{ totp_segredo: string }>(
     `SELECT totp_segredo FROM admin_usuarios WHERE email = '${email}'`,

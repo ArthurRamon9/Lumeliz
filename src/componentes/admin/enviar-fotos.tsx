@@ -7,7 +7,7 @@ import {
   excluirFoto,
   salvarOrdemFotos,
   type FotoPainel,
-} from "@/app/admin/(painel)/produtos/[id]/fotos-acoes";
+} from "@/app/gestao-ngpxkycb/(painel)/produtos/[id]/fotos-acoes";
 import { AvisoErro } from "@/componentes/ui/campo";
 import { FOTOS_POR_PRODUTO, LADO_MAXIMO, urlFoto, validarFoto } from "@/dominio/foto";
 

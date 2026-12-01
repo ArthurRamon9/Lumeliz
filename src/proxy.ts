@@ -3,7 +3,7 @@ import { cabecalhosSeguranca } from "@/seguranca/cabecalhos";
 import { origemValida } from "@/seguranca/origem";
 
 export function proxy(req: NextRequest) {
-  const painel = req.nextUrl.pathname.startsWith("/admin");
+  const painel = req.nextUrl.pathname.startsWith("/gestao-ngpxkycb");
   const nonce = painel ? btoa(crypto.randomUUID()) : null;
   const cabecalhos = cabecalhosSeguranca(nonce, process.env.NODE_ENV === "development");
 
@@ -21,6 +21,8 @@ export function proxy(req: NextRequest) {
   }
 
   for (const [nome, valor] of Object.entries(cabecalhos)) resposta.headers.set(nome, valor);
+  // O endereço do painel não sai no robots.txt (ele é público); o aviso vai na resposta.
+  if (painel) resposta.headers.set("X-Robots-Tag", "noindex, nofollow");
   return resposta;
 }
 

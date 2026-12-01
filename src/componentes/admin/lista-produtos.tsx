@@ -3,7 +3,7 @@
 import { Pencil, Star } from "lucide-react";
 import Link from "next/link";
 import { useState, useTransition } from "react";
-import { acaoEmLoteAcao, alternarCampoAcao } from "@/app/admin/(painel)/produtos/acoes";
+import { acaoEmLoteAcao, alternarCampoAcao } from "@/app/gestao-ngpxkycb/(painel)/produtos/acoes";
 import { Botao } from "@/componentes/ui/botao";
 import { AvisoErro } from "@/componentes/ui/campo";
 import { urlFoto } from "@/dominio/foto";
@@ -184,7 +184,7 @@ export function ListaProdutos({ produtos }: { produtos: ProdutoLinha[] }) {
                 </button>
               </td>
               <td className="p-2">
-                <Link href={`/admin/produtos/${p.id}`} aria-label={`Editar ${p.nome}`} className="grid size-11 place-items-center text-cafe hover:bg-creme">
+                <Link href={`/gestao-ngpxkycb/produtos/${p.id}`} aria-label={`Editar ${p.nome}`} className="grid size-11 place-items-center text-cafe hover:bg-creme">
                   <Pencil aria-hidden size={18} strokeWidth={1.5} />
                 </Link>
               </td>
@@ -196,7 +196,7 @@ export function ListaProdutos({ produtos }: { produtos: ProdutoLinha[] }) {
       <ul className="grid gap-2 lg:hidden">
         {produtos.map((p) => (
           <li key={p.id}>
-            <Link href={`/admin/produtos/${p.id}`} className="flex items-center gap-3 border border-linha bg-branco p-3">
+            <Link href={`/gestao-ngpxkycb/produtos/${p.id}`} className="flex items-center gap-3 border border-linha bg-branco p-3">
               <Miniatura produto={p} />
               <span className="grid min-w-0 flex-1 gap-0.5">
                 <span className="truncate font-medium">{p.nome}</span>

@@ -8,18 +8,18 @@ const senha = () => process.env.SENHA_TESTE!;
 test.describe.configure({ mode: "serial" });
 
 test("sem sessão, o painel manda para o login", async ({ page }) => {
-  await page.goto("/admin/produtos");
+  await page.goto("/gestao-ngpxkycb/produtos");
   await expect(page).toHaveURL(/\/admin\/login$/);
   await expect(page.getByRole("heading", { name: "Painel da loja" })).toBeVisible();
 });
 
 test("POST com Origin de outro site é recusado com 403", async ({ request }) => {
-  const r = await request.post("/admin/login", { headers: { Origin: "https://evil.com" }, data: "x=1" });
+  const r = await request.post("/gestao-ngpxkycb/login", { headers: { Origin: "https://evil.com" }, data: "x=1" });
   expect(r.status()).toBe(403);
 });
 
 test("cabeçalhos de segurança no painel", async ({ request }) => {
-  const r = await request.get("/admin/login");
+  const r = await request.get("/gestao-ngpxkycb/login");
   const csp = r.headers()["content-security-policy"];
   expect(csp).toContain("frame-ancestors 'none'");
   expect(csp).toMatch(/'nonce-[^']+'/);
@@ -28,7 +28,7 @@ test("cabeçalhos de segurança no painel", async ({ request }) => {
 });
 
 test("senha errada → mensagem genérica; certa → ativar 2FA → painel", async ({ page }) => {
-  await page.goto("/admin/login");
+  await page.goto("/gestao-ngpxkycb/login");
   await entrar(page, USUARIO, "senha-errada-123");
   await expect(page.getByRole("main").getByRole("alert")).toHaveText("E-mail ou senha incorretos.");
 
@@ -59,7 +59,7 @@ test("o mesmo código TOTP não serve duas vezes", async ({ page }) => {
   const [{ totp_segredo }] = sqlNoBanco<{ totp_segredo: string }>(
     `SELECT totp_segredo FROM admin_usuarios WHERE email = '${USUARIO}'`,
   );
-  await page.goto("/admin/login");
+  await page.goto("/gestao-ngpxkycb/login");
   await entrar(page, USUARIO, senha());
   await expect(page.getByRole("heading", { name: "Verificação em duas etapas" })).toBeVisible();
   // O código da ativação (mesmo passo de 30s, ou o anterior) já foi gasto.
@@ -72,7 +72,7 @@ test("o mesmo código TOTP não serve duas vezes", async ({ page }) => {
 });
 
 test("5 senhas erradas bloqueiam a conta", async ({ page }) => {
-  await page.goto("/admin/login");
+  await page.goto("/gestao-ngpxkycb/login");
   for (let i = 1; i <= 4; i++) {
     await entrar(page, USUARIO_BLOQUEIO, `errada-${i}-xxxxxxxx`);
     await expect(page.getByRole("main").getByRole("alert")).toHaveText("E-mail ou senha incorretos.");

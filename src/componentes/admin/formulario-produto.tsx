@@ -3,7 +3,7 @@
 import { Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition, type FormEvent, type ReactNode } from "react";
-import { salvarProdutoAcao } from "@/app/admin/(painel)/produtos/acoes";
+import { salvarProdutoAcao } from "@/app/gestao-ngpxkycb/(painel)/produtos/acoes";
 import { QuantoSobra } from "@/componentes/admin/quanto-sobra";
 import { Botao } from "@/componentes/ui/botao";
 import { AreaTexto, AvisoErro, Campo, Selecao } from "@/componentes/ui/campo";
@@ -149,7 +149,7 @@ export function FormularioProduto({
       setSalvo(JSON.stringify(novo));
       setVersao(r.atualizadoEm);
       if (id) setMensagem("Peça salva.");
-      else router.replace(`/admin/produtos/${r.id}?criada=1`);
+      else router.replace(`/gestao-ngpxkycb/produtos/${r.id}?criada=1`);
     });
   }
 

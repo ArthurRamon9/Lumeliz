@@ -18,7 +18,7 @@ const filtroEsquema = z.object({
   status: z.enum(["ativos", "inativos", "esgotados"]).optional().catch(undefined),
 });
 
-export default async function Produtos({ searchParams }: PageProps<"/admin/produtos">) {
+export default async function Produtos({ searchParams }: PageProps<"/gestao-ngpxkycb/produtos">) {
   await exigirAdmin();
   const filtro = filtroEsquema.parse(await searchParams);
   const db = getDb();
@@ -33,7 +33,7 @@ export default async function Produtos({ searchParams }: PageProps<"/admin/produ
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-cafe">Produtos</h1>
         <Link
-          href="/admin/produtos/novo"
+          href="/gestao-ngpxkycb/produtos/novo"
           className="inline-flex min-h-12 items-center rounded-peca bg-cafe px-6 text-[13px] font-medium tracking-[.12em] text-branco uppercase hover:bg-cafe-2"
         >
           Nova peça
@@ -68,7 +68,7 @@ export default async function Produtos({ searchParams }: PageProps<"/admin/produ
           {filtrado ? (
             <>
               Nenhuma peça com esse filtro.{" "}
-              <Link href="/admin/produtos" className="underline underline-offset-4">
+              <Link href="/gestao-ngpxkycb/produtos" className="underline underline-offset-4">
                 Limpar
               </Link>
             </>

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState } from "react";
-import { confirmarCodigo, entrar, sair, type EstadoForm } from "@/app/admin/login/acoes";
+import { confirmarCodigo, entrar, sair, type EstadoForm } from "@/app/gestao-ngpxkycb/login/acoes";
 import { Botao } from "@/componentes/ui/botao";
 import { AvisoErro, Campo } from "@/componentes/ui/campo";
 import { Turnstile } from "./turnstile";
@@ -103,7 +103,7 @@ export function FormAtivar({ qr, segredo }: { qr: string; segredo: string }) {
           ))}
         </ul>
         <Link
-          href="/admin"
+          href="/gestao-ngpxkycb"
           className="inline-grid min-h-12 place-items-center rounded-peca bg-cafe px-6 text-center text-[13px] font-medium tracking-[.12em] text-branco uppercase hover:bg-cafe-2"
         >
           Guardei, entrar no painel

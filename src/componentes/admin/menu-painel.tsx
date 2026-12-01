@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 
 const LINKS = [
-  { href: "/admin", rotulo: "Visão geral" },
-  { href: "/admin/produtos", rotulo: "Produtos" },
-  { href: "/admin/conta", rotulo: "Minha conta" },
+  { href: "/gestao-ngpxkycb", rotulo: "Visão geral" },
+  { href: "/gestao-ngpxkycb/produtos", rotulo: "Produtos" },
+  { href: "/gestao-ngpxkycb/conta", rotulo: "Minha conta" },
 ] as const;
 
 function Links({ aoClicar }: { aoClicar?: () => void }) {
@@ -16,7 +16,7 @@ function Links({ aoClicar }: { aoClicar?: () => void }) {
   return (
     <ul className="grid gap-1">
       {LINKS.map(({ href, rotulo }) => {
-        const ativo = href === "/admin" ? atual === href : atual.startsWith(href);
+        const ativo = href === "/gestao-ngpxkycb" ? atual === href : atual.startsWith(href);
         return (
           <li key={href}>
             <Link

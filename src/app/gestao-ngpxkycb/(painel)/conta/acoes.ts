@@ -47,7 +47,7 @@ export async function sairDeTodos() {
   const usuario = await exigirAdmin();
   await registrarAtividade(getDb(), usuario.id, "sair_de_todos", usuario.email);
   await encerrarTudo(usuario.id);
-  redirect("/admin/login");
+  redirect("/gestao-ngpxkycb/login");
 }
 
 const esquemaSenha = z.object({
@@ -71,5 +71,5 @@ export async function trocarSenha(_: EstadoConta, form: FormData): Promise<Estad
   await registrarAtividade(db, usuario.id, "trocar_senha", usuario.email);
   // Senha nova derruba todas as sessões, inclusive as de quem possa ter descoberto a antiga.
   await encerrarTudo(usuario.id);
-  redirect("/admin/login");
+  redirect("/gestao-ngpxkycb/login");
 }

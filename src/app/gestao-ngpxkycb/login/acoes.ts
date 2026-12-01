@@ -109,9 +109,9 @@ export async function entrar(_: EstadoForm, form: FormData): Promise<EstadoForm>
   if (usuario.totpAtivo && (await aparelhoConfiavel(usuario.id))) {
     const sessao = await sessaoAtual();
     if (sessao) await concluirLogin(usuario, sessao.sessaoId);
-    redirect("/admin");
+    redirect("/gestao-ngpxkycb");
   }
-  redirect("/admin/login");
+  redirect("/gestao-ngpxkycb/login");
 }
 
 const esquemaCodigo = z.object({
@@ -121,8 +121,8 @@ const esquemaCodigo = z.object({
 
 export async function confirmarCodigo(_: EstadoForm, form: FormData): Promise<EstadoForm> {
   const sessao = await sessaoAtual();
-  if (!sessao) redirect("/admin/login");
-  if (sessao.segundoFatorOk) redirect("/admin");
+  if (!sessao) redirect("/gestao-ngpxkycb/login");
+  if (sessao.segundoFatorOk) redirect("/gestao-ngpxkycb");
 
   const dados = esquemaCodigo.safeParse({ codigo: form.get("codigo"), lembrar: form.get("lembrar") ?? undefined });
   if (!dados.success) return { erro: "Digite o código de 6 números." };
@@ -170,7 +170,7 @@ export async function confirmarCodigo(_: EstadoForm, form: FormData): Promise<Es
 
   if (usuario.totpAtivo) {
     await concluirLogin(usuario, sessao.sessaoId);
-    redirect("/admin");
+    redirect("/gestao-ngpxkycb");
   }
 
   // Primeiro acesso: ativa o 2FA e mostra os códigos de recuperação uma única vez.
@@ -189,5 +189,5 @@ export async function sair() {
   const token = jar.get(COOKIE_SESSAO)?.value;
   if (token) await encerrarSessao(getDb(), token);
   jar.delete(COOKIE_SESSAO);
-  redirect("/admin/login");
+  redirect("/gestao-ngpxkycb/login");
 }

@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { novosCodigos, sairDeTodos, trocarSenha, type EstadoConta } from "@/app/admin/(painel)/conta/acoes";
+import { novosCodigos, sairDeTodos, trocarSenha, type EstadoConta } from "@/app/gestao-ngpxkycb/(painel)/conta/acoes";
 import { Botao } from "@/componentes/ui/botao";
 import { AvisoErro, Campo } from "@/componentes/ui/campo";
 

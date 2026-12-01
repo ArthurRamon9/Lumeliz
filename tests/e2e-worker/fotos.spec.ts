@@ -13,7 +13,7 @@ test.beforeAll(async ({ browser }) => {
 });
 test.afterAll(() => page.close());
 
-const pagina = `/admin/produtos/${PRODUTO_TESTE}`;
+const pagina = `/gestao-ngpxkycb/produtos/${PRODUTO_TESTE}`;
 const chaves = () =>
   sqlNoBanco<{ id: string; chave: string; largura: number; altura: number }>(
     `SELECT id, chave, largura, altura FROM fotos WHERE produto_id = '${PRODUTO_TESTE}' ORDER BY ordem`,

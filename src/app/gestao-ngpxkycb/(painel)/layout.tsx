@@ -5,7 +5,7 @@ import { sair } from "../login/acoes";
 
 export const metadata: Metadata = { title: { template: "%s · Painel Lumeliz", default: "Painel Lumeliz" } };
 
-export default async function LayoutPainel({ children }: LayoutProps<"/admin">) {
+export default async function LayoutPainel({ children }: LayoutProps<"/gestao-ngpxkycb">) {
   const usuario = await exigirAdmin();
   return (
     <div className="min-h-dvh bg-papel lg:flex">

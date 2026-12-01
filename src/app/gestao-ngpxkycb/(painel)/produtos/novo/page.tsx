@@ -12,7 +12,7 @@ export default async function NovaPeca() {
   const { categorias, taxas } = await dadosDoFormulario(getDb());
   return (
     <div className="grid max-w-3xl gap-6">
-      <Link href="/admin/produtos" className="justify-self-start text-sm text-marrom underline underline-offset-4">
+      <Link href="/gestao-ngpxkycb/produtos" className="justify-self-start text-sm text-marrom underline underline-offset-4">
         Voltar para Produtos
       </Link>
       <h1 className="text-cafe">Nova peça</h1>

@@ -14,7 +14,7 @@ import { variacoesDoProduto } from "@/servidor/produtos-admin";
 
 export const metadata: Metadata = { title: "Editar peça" };
 
-export default async function EditarProduto({ params, searchParams }: PageProps<"/admin/produtos/[id]">) {
+export default async function EditarProduto({ params, searchParams }: PageProps<"/gestao-ngpxkycb/produtos/[id]">) {
   await exigirAdmin();
   const id = z.string().min(1).max(60).parse((await params).id);
   const db = getDb();
@@ -28,7 +28,7 @@ export default async function EditarProduto({ params, searchParams }: PageProps<
 
   return (
     <div className="grid max-w-3xl gap-6">
-      <Link href="/admin/produtos" className="justify-self-start text-sm text-marrom underline underline-offset-4">
+      <Link href="/gestao-ngpxkycb/produtos" className="justify-self-start text-sm text-marrom underline underline-offset-4">
         Voltar para Produtos
       </Link>
       <h1 className="text-cafe">{produto.nome}</h1>

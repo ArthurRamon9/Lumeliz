@@ -1,11 +1,11 @@
 # Como usar o painel da Lumeliz
 
-Passo a passo para a família. O painel fica em `/admin` no endereço da loja.
+Passo a passo para a família. O painel fica em https://lumeliz.lumelizsemijoias.workers.dev/gestao-ngpxkycb (endereço secreto: não divulgue; salve nos favoritos).
 
 > A loja está em https://lumeliz.lumelizsemijoias.workers.dev. **O login funciona depois que cada pessoa tiver o usuário criado (passo 3 do fim deste documento).**
 
 ## Entrar no painel
-1. Abra o endereço da loja com `/admin` no final.
+1. Abra o endereço do painel (salvo nos favoritos).
 2. Digite o **e-mail** e a **senha** e toque em **Entrar**.
 3. Digite o **código de 6 números** do aplicativo autenticador do celular.
 4. Se o aparelho for só seu, marque **Lembrar este aparelho por 30 dias**.

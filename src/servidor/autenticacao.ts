@@ -16,9 +16,9 @@ export const sessaoAtual = cache(async () => {
 /** Para toda página e ação do painel. Sem sessão completa (senha + 2FA), volta ao login. */
 export async function exigirAdmin(perfil?: AdminUsuario["perfil"]): Promise<AdminUsuario> {
   const sessao = await sessaoAtual();
-  if (!sessao?.segundoFatorOk) redirect("/admin/login");
+  if (!sessao?.segundoFatorOk) redirect("/gestao-ngpxkycb/login");
   // "dono" pode tudo; "operacao" só o que não exige dono.
-  if (perfil === "dono" && sessao.usuario.perfil !== "dono") redirect("/admin");
+  if (perfil === "dono" && sessao.usuario.perfil !== "dono") redirect("/gestao-ngpxkycb");
   return sessao.usuario;
 }
 

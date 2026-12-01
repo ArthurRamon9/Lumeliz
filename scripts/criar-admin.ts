@@ -33,7 +33,9 @@ async function perguntar(texto: string, oculto = false) {
     process.stdin.setRawMode(true);
     process.stdin.resume();
     const aoDigitar = (dado: Buffer) => {
-      for (const c of dado.toString("utf8")) {
+      // Setas, colar e outras teclas especiais mandam sequências de escape: não entram no valor.
+      const texto = dado.toString("utf8").replace(/\x1b(\[[0-9;?]*[ -/]*[@-~]|.)/g, "");
+      for (const c of texto) {
         if (c === "\r" || c === "\n") {
           process.stdin.setRawMode(false);
           process.stdin.pause();
@@ -49,6 +51,7 @@ async function perguntar(texto: string, oculto = false) {
           }
           continue;
         }
+        if (c < " ") continue;
         valor += c;
         process.stdout.write(oculto ? "*" : c);
       }
@@ -60,14 +63,32 @@ async function perguntar(texto: string, oculto = false) {
 const sql = (texto: string) => `'${texto.replace(/'/g, "''")}'`;
 
 const main = async () => {
-  const email = z.string().trim().toLowerCase().email().parse(await perguntar("E-mail: "));
-  const nome = z.string().trim().min(1).max(80).parse(await perguntar("Nome: "));
-  const senha = await perguntar("Senha (mín. 12 caracteres): ", true);
-  const aceitavel = await senhaAceitavel(senha);
-  if (!aceitavel.ok) {
-    console.error(aceitavel.motivo);
-    process.exit(1);
+  const tty = process.stdin.isTTY;
+  // No terminal, pergunta de novo até a resposta valer; nos testes (entrada padrão), para no primeiro erro.
+  async function ate<T>(pergunta: string, validar: (v: string) => Promise<T | string>, oculto = false): Promise<T> {
+    for (;;) {
+      const r = await validar(await perguntar(pergunta, oculto));
+      if (typeof r !== "string") return r;
+      console.error(r);
+      if (!tty) process.exit(1);
+    }
   }
+  const { email } = await ate("E-mail: ", async (v) => {
+    const r = z.string().trim().toLowerCase().email().safeParse(v);
+    return r.success ? { email: r.data } : "E-mail inválido. Digite de novo.";
+  });
+  const { nome } = await ate("Nome: ", async (v) => {
+    const r = z.string().trim().min(1).max(80).safeParse(v);
+    return r.success ? { nome: r.data } : "Digite um nome (até 80 letras).";
+  });
+  const { senha } = await ate(
+    "Senha (mín. 12 caracteres): ",
+    async (v) => {
+      const a = await senhaAceitavel(v);
+      return a.ok ? { senha: v } : `${a.motivo} Digite de novo.`;
+    },
+    true,
+  );
 
   const comando = `INSERT INTO admin_usuarios (id, email, nome, senha_hash, perfil, criado_em) VALUES (${[
     crypto.randomUUID(),

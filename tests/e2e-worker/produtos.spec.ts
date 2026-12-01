@@ -22,7 +22,7 @@ const peca = () =>
   )[0];
 
 test("mostra os erros ao lado dos campos", async () => {
-  await page.goto("/admin/produtos/novo");
+  await page.goto("/gestao-ngpxkycb/produtos/novo");
   await salvar(page);
   await expect(page.getByText("Dê um nome para a peça.")).toBeVisible();
   await expect(page.getByText("Escolha a categoria.")).toBeVisible();
@@ -48,7 +48,7 @@ test("cria a peça com margem ao vivo, envia foto e aparece na lista", async () 
     .setInputFiles({ name: "anel.png", mimeType: "image/png", buffer: pngSolido(900, 900, [200, 170, 120]) });
   await expect(page.getByRole("list", { name: "Fotos da peça" }).getByRole("listitem")).toHaveCount(1, { timeout: 30_000 });
 
-  await page.goto("/admin/produtos?busca=coracao");
+  await page.goto("/gestao-ngpxkycb/produtos?busca=coracao");
   const linha = page.getByRole("row", { name: /Anel Coração/ });
   await expect(linha).toContainText("R$ 79,90");
   await expect(linha).toContainText("Anéis");
@@ -94,7 +94,7 @@ test("duas abas: a segunda a salvar recebe o aviso de conflito", async () => {
 });
 
 test("a loja mostra o preço novo logo depois de salvar", async () => {
-  await page.goto("/admin/produtos?busca=coracao");
+  await page.goto("/gestao-ngpxkycb/produtos?busca=coracao");
   await page.getByRole("switch", { name: "À venda: Anel Coração" }).click();
   await expect.poll(() => peca().ativo).toBe(1);
   await page.goto("/p/anel-coracao");
