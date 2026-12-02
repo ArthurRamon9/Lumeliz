@@ -35,7 +35,7 @@ export function Rodape({ categorias, config }: { categorias: Categoria[]; config
         </div>
       </div>
       <p data-testid="fim-rodape" className="mx-auto max-w-7xl border-t border-cafe-2 px-4 pt-4 text-sm md:px-6 lg:px-10">
-        Lumeliz Semijoias · CNPJ {config.cnpj ?? "em breve"}
+        {config.razaoSocial ?? "Lumeliz Semijoias"} · CNPJ {config.cnpj ?? "em breve"}
       </p>
     </footer>
   );

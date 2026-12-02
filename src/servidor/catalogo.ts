@@ -21,6 +21,7 @@ const configEsquema = z.object({
   freteGratisAcimaCentavos: inteiro(0),
   whatsapp: z.string().regex(/^\d{10,15}$/).catch("5551995414246"),
   cnpj: z.string().min(1).nullable().catch(null),
+  razaoSocial: z.string().min(1).nullable().catch(null),
 });
 export type ConfigPublica = z.infer<typeof configEsquema>;
 

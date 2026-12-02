@@ -29,6 +29,13 @@
       "when": 1796125367276,
       "tag": "0003_vitrine",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796239073110,
+      "tag": "0004_empresa",
+      "breakpoints": true
     }
   ]
 }
